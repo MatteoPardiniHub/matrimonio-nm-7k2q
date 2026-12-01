@@ -1,0 +1,20 @@
+# .gitignore: elenco dei file che Git deve IGNORARE (non salvare mai nei commit).
+# Ogni riga è un "modello": un nome di file, di cartella (finisce con /) o con * (qualsiasi testo).
+# Le righe che iniziano con # sono commenti.
+
+# --- File creati automaticamente da Windows e macOS (inutili per il sito) ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Dati privati: NON devono mai finire nel repository (il sito sarà pubblico) ---
+# Metti qui dentro elenchi invitati, risposte RSVP, appunti con IBAN o telefoni.
+privato/
+.env
+
+# --- Impostazioni locali di Claude Code (personali, non fanno parte del sito) ---
+.claude/settings.local.json
+
+# --- File temporanei di Python (per eventuali script di supporto) ---
+__pycache__/
+*.pyc
