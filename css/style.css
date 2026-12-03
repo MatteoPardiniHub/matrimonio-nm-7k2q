@@ -1,19 +1,62 @@
 /* ==========================================================
-   style.css: l'aspetto grafico del sito.
-   Per ora contiene solo un "reset" minimo: toglie alcune
-   differenze tra un browser e l'altro. Lo stile vero arriva
-   allo Step 2.
+   style.css: l'aspetto grafico del sito, tema "cielo stellato".
+   Scritto MOBILE-FIRST: le regole base sono per un telefono
+   largo 360px; in fondo UNA media query allarga per schermi grandi.
    ========================================================== */
 
-/* Larghezza e altezza di ogni elemento includono bordo e spaziatura interna:
-   così le misure sono più facili da prevedere. */
+
+/* ----------------------------------------------------------
+   1. FONT IN AUTO-HOSTING
+   I file dei font stanno nella nostra cartella fonts/:
+   nessuna richiesta a server esterni.
+   ---------------------------------------------------------- */
+
+/* Font per i titoli (serif, elegante) */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 400 500;   /* un solo file "variabile" copre i pesi da 400 a 500 */
+  font-style: normal;
+  font-display: swap;     /* mentre il font carica, mostra subito un font di sistema */
+}
+
+/* Font per i testi (sans-serif, pulito) */
+@font-face {
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-latin.woff2") format("woff2");
+  font-weight: 300 400;   /* pesi da 300 (leggero) a 400 (normale) */
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* ----------------------------------------------------------
+   2. VARIABILI: la palette dei colori e i font.
+   :root = l'elemento più esterno della pagina, così le
+   variabili sono disponibili ovunque.
+   ---------------------------------------------------------- */
+:root {
+  --blu-notte: #0B1530;
+  --blu-profondo: #16254D;
+  --azzurro: #A9C7EA;
+  --argento: #C9D1DC;
+  --oro: #C8A862;
+  --bianco: #F8F9FC;
+
+  --font-titoli: "Cormorant Garamond", Georgia, serif;
+  --font-testo: "Montserrat", Arial, sans-serif;
+}
+
+
+/* ----------------------------------------------------------
+   3. RESET MINIMO (dallo Step 1)
+   ---------------------------------------------------------- */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-/* Tolgo il margine che i browser mettono di default attorno a pagina, titoli e paragrafi */
 body,
 h1,
 h2,
@@ -21,20 +64,265 @@ p {
   margin: 0;
 }
 
-/* Immagini: mai più larghe del loro contenitore (importante sul telefono) */
 img {
   max-width: 100%;
   display: block;
 }
 
-/* Scorrimento morbido quando si clicca un link interno (es. "Conferma la tua presenza")... */
 html {
   scroll-behavior: smooth;
+  background-color: var(--blu-notte);  /* colore di sicurezza dietro alle stelle */
 }
 
-/* ...ma non per chi ha chiesto al sistema di ridurre le animazioni */
+
+/* ----------------------------------------------------------
+   4. BASE DELLA PAGINA
+   1rem = 16px (la dimensione standard del browser).
+   ---------------------------------------------------------- */
+body {
+  font-family: var(--font-testo);
+  font-weight: 400;
+  font-size: 1rem;        /* 16px: il minimo per leggere bene sul telefono */
+  line-height: 1.6;       /* spazio tra le righe: 1,6 volte la grandezza del testo */
+  color: var(--argento);
+}
+
+
+/* ----------------------------------------------------------
+   5. CIELO STELLATO (solo CSS)
+   Ogni radial-gradient disegna UN puntino sfumato nella posizione
+   indicata da "at X% Y%". Tutti i puntini di uno strato stanno in
+   un riquadro (es. 320x320px) che si ripete su tutto lo schermo:
+   con tante stelle sparse nel riquadro, la ripetizione non si nota.
+   ---------------------------------------------------------- */
+
+/* Strato 1: stelle fisse + sfumatura da blu notte a blu profondo */
+body::before {
+  content: "";
+  position: fixed;        /* resta fermo mentre la pagina scorre */
+  inset: 0;               /* occupa tutto lo schermo */
+  z-index: -1;            /* sta DIETRO al contenuto */
+  background-image:
+    radial-gradient(circle at 8% 12%, var(--bianco) 1px, transparent 1.5px),
+    radial-gradient(circle at 27% 64%, var(--argento) 1px, transparent 1.5px),
+    radial-gradient(circle at 43% 31%, var(--bianco) 1px, transparent 1.5px),
+    radial-gradient(circle at 61% 83%, var(--azzurro) 1px, transparent 1.5px),
+    radial-gradient(circle at 74% 18%, var(--argento) 1px, transparent 1.5px),
+    radial-gradient(circle at 89% 52%, var(--bianco) 1px, transparent 1.5px),
+    radial-gradient(circle at 15% 91%, var(--azzurro) 1px, transparent 1.5px),
+    radial-gradient(circle at 52% 7%, var(--argento) 1px, transparent 1.5px),
+    linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
+  /* le prime 8 stelle usano un riquadro di 320px; la sfumatura copre tutto lo schermo */
+  background-size:
+    320px 320px, 320px 320px, 320px 320px, 320px 320px,
+    320px 320px, 320px 320px, 320px 320px, 320px 320px,
+    100% 100%;
+}
+
+/* Strato 2: poche stelle un po' più grandi che "scintillano" piano.
+   Il riquadro qui è di 470px: diverso dal primo, così i due strati
+   non si allineano mai e il cielo sembra più casuale. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;   /* non blocca i clic */
+  background-image:
+    radial-gradient(circle at 19% 38%, var(--bianco) 1.5px, transparent 2px),
+    radial-gradient(circle at 67% 71%, var(--azzurro) 1.5px, transparent 2px),
+    radial-gradient(circle at 83% 9%, var(--bianco) 1.5px, transparent 2px);
+  background-size: 470px 470px;
+  animation: scintillio 5s ease-in-out infinite alternate;
+}
+
+/* L'animazione: le stelle passano da quasi spente ad accese */
+@keyframes scintillio {
+  from { opacity: 0.25; }
+  to   { opacity: 1; }
+}
+
+
+/* ----------------------------------------------------------
+   6. COPERTINA
+   ---------------------------------------------------------- */
+#copertina {
+  min-height: 100vh;      /* alta almeno quanto lo schermo */
+  display: flex;          /* "flexbox": dispone gli elementi... */
+  flex-direction: column; /* ...uno sotto l'altro... */
+  align-items: center;    /* ...centrati in orizzontale... */
+  justify-content: center;/* ...e in verticale */
+  gap: 1rem;              /* spazio tra un elemento e l'altro */
+  padding: 3rem 1.5rem;   /* spazio interno: 3rem sopra/sotto, 1.5rem ai lati */
+  text-align: center;
+}
+
+.stella {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--oro);      /* il path SVG usa fill="currentColor", quindi diventa oro */
+}
+
+.sottotitolo {
+  font-size: 0.875rem;    /* piccolo: è un'etichetta, non testo da leggere a lungo */
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;  /* lettere distanziate, effetto elegante */
+  color: var(--azzurro);
+}
+
+#copertina h1 {
+  font-family: var(--font-titoli);
+  font-weight: 400;
+  font-size: 2.75rem;     /* 44px: ci sta in un telefono da 360px */
+  line-height: 1.1;
+  color: var(--bianco);
+}
+
+.e-oro {
+  color: var(--oro);
+}
+
+/* Linea dorata sotto i nomi, creata dal CSS senza toccare l'HTML.
+   ::after aggiunge un "pezzo finto" alla fine dell'h1. */
+#copertina h1::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: 1px;
+  margin: 1.25rem auto 0; /* auto a destra e sinistra = centrata */
+  background-color: var(--oro);
+}
+
+.data {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--argento);
+}
+
+.luogo {
+  color: var(--azzurro);
+}
+
+/* Pulsante RSVP (in realtà è un link con l'aspetto di un pulsante) */
+.pulsante {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;    /* 44px: misura minima comoda per il dito */
+  margin-top: 1rem;
+  padding: 0.75rem 1.75rem;
+  border: 1px solid var(--oro);
+  border-radius: 999px;   /* angoli completamente arrotondati, a "pillola" */
+  color: var(--bianco);
+  text-decoration: none;  /* toglie la sottolineatura dei link */
+  letter-spacing: 0.05em;
+  transition: background-color 0.3s, color 0.3s; /* cambio colore graduale */
+}
+
+/* Al passaggio del mouse o quando lo si seleziona con la tastiera */
+.pulsante:hover,
+.pulsante:focus-visible {
+  background-color: var(--oro);
+  color: var(--blu-notte);
+}
+
+/* Contorno ben visibile per chi naviga con la tastiera (tasto Tab) */
+.pulsante:focus-visible {
+  outline: 2px solid var(--azzurro);
+  outline-offset: 4px;
+}
+
+
+/* ----------------------------------------------------------
+   7. SEZIONI DEL CONTENUTO
+   ---------------------------------------------------------- */
+main section {
+  max-width: 40rem;       /* le righe non diventano troppo lunghe da leggere */
+  margin: 0 auto;         /* centrata nella pagina */
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+main h2 {
+  font-family: var(--font-titoli);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--bianco);
+  margin-bottom: 1.25rem;
+}
+
+/* Spazio tra un paragrafo e quello successivo */
+main p + p {
+  margin-top: 0.75rem;
+}
+
+strong {
+  font-weight: 400;       /* niente grassetto finto: lo mettiamo in evidenza col colore */
+  color: var(--bianco);
+}
+
+/* I numeri del conto alla rovescia */
+#conto-alla-rovescia span {
+  font-family: var(--font-titoli);
+  font-size: 2rem;
+  color: var(--bianco);
+}
+
+
+/* ----------------------------------------------------------
+   8. PIÈ DI PAGINA
+   ---------------------------------------------------------- */
+footer {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 300;
+  color: var(--argento);
+  border-top: 1px solid var(--blu-profondo);
+}
+
+
+/* ----------------------------------------------------------
+   9. SCHERMI LARGHI (tablet e computer)
+   Si applica solo se lo schermo è largo almeno 48em (768px).
+   ---------------------------------------------------------- */
+@media (min-width: 48em) {
+  body {
+    font-size: 1.0625rem; /* 17px */
+  }
+
+  #copertina h1 {
+    font-size: 4.5rem;    /* 72px */
+  }
+
+  main section {
+    padding: 6rem 2rem;
+  }
+
+  main h2 {
+    font-size: 2.5rem;
+  }
+}
+
+
+/* ----------------------------------------------------------
+   10. MOVIMENTO RIDOTTO
+   Se la persona ha chiesto al sistema di ridurre le animazioni
+   (per fastidio, mal di testa, vertigini), le spegniamo.
+   ---------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  body::after {
+    animation: none;      /* stelle ferme */
+  }
+
+  .pulsante {
+    transition: none;
   }
 }

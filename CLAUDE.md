@@ -13,12 +13,14 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 
 ## Stack (non cambiarlo senza chiedere)
 - HTML5, CSS3, JavaScript vanilla. NIENTE framework, NIENTE build tool, NIENTE npm.
-- Nessuna libreria esterna senza mia approvazione. Font: Google Fonts
-  (Cormorant Garamond per i titoli, Montserrat 300/400 per i testi).
+- Nessuna libreria esterna senza mia approvazione. Font in auto-hosting nella
+  cartella fonts/ (woff2, sottoinsieme latino), niente Google Fonts:
+  Cormorant Garamond 400/500 per i titoli, Montserrat 300/400 per i testi.
 - Python solo per eventuali script di supporto, mai dentro il sito.
 
 ## Struttura file
-index.html, css/style.css, js/main.js, img/ (immagini WebP), CLAUDE.md, .gitignore
+index.html, css/style.css, js/main.js, img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
+CLAUDE.md, .gitignore
 
 ## Sezioni della pagina (in questo ordine)
 1. Copertina (nomi, data, luogo, pulsante verso RSVP)

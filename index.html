@@ -30,12 +30,25 @@
 
   <!-- ===== 1. COPERTINA ===== -->
   <header id="copertina">
-    <!-- L'unico h1 della pagina: il titolo principale -->
-    <h1>Nadia &amp; Matteo</h1>
-    <p>Sabato 11 settembre 2027</p>
-    <p>Agriturismo Cà del Facco · Salvirola (CR)</p>
+    <!-- Stella decorativa disegnata in SVG (grafica fatta di forme).
+         aria-hidden="true": i lettori di schermo la saltano, perché è solo decorazione.
+         fill="currentColor": prende il colore dal CSS (proprietà "color"). -->
+    <svg class="stella" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="currentColor"/>
+    </svg>
+
+    <p class="sottotitolo">Ci sposiamo</p>
+
+    <!-- L'unico h1 della pagina: il titolo principale.
+         Lo <span> serve solo a "agganciare" la & per colorarla d'oro nel CSS. -->
+    <h1>Nadia <span class="e-oro">&amp;</span> Matteo</h1>
+
+    <p class="data">Sabato 11 settembre 2027</p>
+    <!-- &nbsp; = spazio "non divisibile": "Salvirola (CR)" non viene mai spezzato su due righe -->
+    <p class="luogo">Agriturismo Cà del Facco · Salvirola&nbsp;(CR)</p>
+
     <!-- Un link che porta alla sezione con id="rsvp" più in basso -->
-    <a href="#rsvp">Conferma la tua presenza</a>
+    <a class="pulsante" href="#rsvp">Conferma la tua presenza</a>
   </header>
 
   <!-- Il <main> contiene il contenuto principale della pagina -->
