@@ -1,0 +1,40 @@
+/* ==========================================================
+   style.css: l'aspetto grafico del sito.
+   Per ora contiene solo un "reset" minimo: toglie alcune
+   differenze tra un browser e l'altro. Lo stile vero arriva
+   allo Step 2.
+   ========================================================== */
+
+/* Larghezza e altezza di ogni elemento includono bordo e spaziatura interna:
+   così le misure sono più facili da prevedere. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Tolgo il margine che i browser mettono di default attorno a pagina, titoli e paragrafi */
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* Immagini: mai più larghe del loro contenitore (importante sul telefono) */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Scorrimento morbido quando si clicca un link interno (es. "Conferma la tua presenza")... */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ...ma non per chi ha chiesto al sistema di ridurre le animazioni */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

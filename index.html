@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Dice al browser che questo è un documento HTML5 moderno -->
+<html lang="it">
+<!-- lang="it": la pagina è in italiano (aiuta lettori di schermo, traduttori e Google) -->
+
+<head>
+  <!-- La <head> contiene informazioni SULLA pagina: non si vedono direttamente -->
+
+  <!-- Codifica dei caratteri: permette lettere accentate come à, è, ì -->
+  <meta charset="UTF-8">
+
+  <!-- Fa adattare la pagina alla larghezza dello schermo del telefono -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Titolo mostrato nella scheda del browser -->
+  <title>Nadia &amp; Matteo · 11 settembre 2027</title>
+
+  <!-- Breve descrizione, usata quando il link viene condiviso o cercato -->
+  <meta name="description" content="Invito al matrimonio di Nadia e Matteo, sabato 11 settembre 2027, Agriturismo Cà del Facco, Salvirola (CR).">
+
+  <!-- Collega il foglio di stile (l'aspetto grafico della pagina) -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Collega lo script JavaScript. "defer" = eseguilo dopo aver letto tutto l'HTML -->
+  <script src="js/main.js" defer></script>
+</head>
+
+<body>
+  <!-- Il <body> contiene tutto ciò che si vede nella pagina -->
+
+  <!-- ===== 1. COPERTINA ===== -->
+  <header id="copertina">
+    <!-- L'unico h1 della pagina: il titolo principale -->
+    <h1>Nadia &amp; Matteo</h1>
+    <p>Sabato 11 settembre 2027</p>
+    <p>Agriturismo Cà del Facco · Salvirola (CR)</p>
+    <!-- Un link che porta alla sezione con id="rsvp" più in basso -->
+    <a href="#rsvp">Conferma la tua presenza</a>
+  </header>
+
+  <!-- Il <main> contiene il contenuto principale della pagina -->
+  <main>
+
+    <!-- ===== 2. CONTO ALLA ROVESCIA ===== -->
+    <section id="conto-alla-rovescia">
+      <h2>Mancano</h2>
+      <!-- Numeri segnaposto: allo step del JavaScript si aggiorneranno da soli -->
+      <p>
+        <span id="giorni">000</span> giorni ·
+        <span id="ore">00</span> ore ·
+        <span id="minuti">00</span> minuti
+      </p>
+    </section>
+
+    <!-- ===== 3. DOVE E QUANDO ===== -->
+    <section id="dove-e-quando">
+      <h2>Dove e quando</h2>
+      <p>Cerimonia e ricevimento si terranno nello stesso luogo.</p>
+      <p>
+        <strong>Agriturismo Cà del Facco</strong><br>
+        Indirizzo da verificare · Salvirola (CR)
+      </p>
+      <p>Orario: da definire</p>
+      <p>Mappa: in arrivo</p>
+      <p>Parcheggio: informazioni in arrivo</p>
+    </section>
+
+    <!-- ===== 4. RSVP ===== -->
+    <section id="rsvp">
+      <h2>Conferma la tua presenza</h2>
+      <!-- Segnaposto: il modulo vero arriverà in uno step successivo -->
+      <p>Il modulo per rispondere sarà disponibile a breve.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Nadia &amp; Matteo · 11.09.2027</p>
+  </footer>
+</body>
+
+</html>
