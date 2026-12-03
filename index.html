@@ -56,26 +56,67 @@
 
     <!-- ===== 2. CONTO ALLA ROVESCIA ===== -->
     <section id="conto-alla-rovescia">
-      <h2>Mancano</h2>
-      <!-- Numeri segnaposto: allo step del JavaScript si aggiorneranno da soli -->
-      <p>
-        <span id="giorni">000</span> giorni ·
-        <span id="ore">00</span> ore ·
-        <span id="minuti">00</span> minuti
+      <h2>Il grande giorno</h2>
+
+      <!-- La data scritta in chiaro: è questa che leggono gli screen reader -->
+      <p class="data-in-chiaro">Sabato 11 settembre 2027, ore 17:00</p>
+
+      <!-- I riquadri con i numeri. Li aggiorna js/main.js ogni secondo.
+           aria-hidden="true": gli screen reader li saltano, altrimenti
+           leggerebbero un numero nuovo ogni secondo, all'infinito. -->
+      <div class="conto" id="conto" aria-hidden="true">
+        <div class="riquadro">
+          <span class="numero" id="giorni">--</span>
+          <span class="etichetta">giorni</span>
+        </div>
+        <div class="riquadro">
+          <span class="numero" id="ore">--</span>
+          <span class="etichetta">ore</span>
+        </div>
+        <div class="riquadro">
+          <span class="numero" id="minuti">--</span>
+          <span class="etichetta">minuti</span>
+        </div>
+        <div class="riquadro">
+          <span class="numero" id="secondi">--</span>
+          <span class="etichetta">secondi</span>
+        </div>
+      </div>
+
+      <!-- Messaggio mostrato solo quando la data è passata.
+           L'attributo "hidden" lo nasconde finché il JavaScript non lo toglie. -->
+      <p class="messaggio-data-passata" id="messaggio-data-passata" hidden>
+        Il grande giorno è arrivato: grazie di averlo vissuto con noi!
       </p>
     </section>
 
     <!-- ===== 3. DOVE E QUANDO ===== -->
     <section id="dove-e-quando">
       <h2>Dove e quando</h2>
-      <p>Cerimonia e ricevimento si terranno nello stesso luogo.</p>
+      <p>Cerimonia e ricevimento si terranno nello stesso luogo: non serve spostarsi.</p>
+
+      <h3>Quando</h3>
+      <p>
+        Sabato 11 settembre 2027<br>
+        Cerimonia alle ore 17:00
+      </p>
+
+      <h3>Dove</h3>
       <p>
         <strong>Agriturismo Cà del Facco</strong><br>
-        Indirizzo da verificare · Salvirola (CR)
+        S.P. 20, Cascina Cà del Facco, 6<br>
+        26010 Salvirola (CR)
       </p>
-      <p>Orario: da definire</p>
-      <p>Mappa: in arrivo</p>
-      <p>Parcheggio: informazioni in arrivo</p>
+      <!-- target="_blank": apre il link in una nuova scheda.
+           rel="noopener noreferrer": protegge la nostra pagina (vedi spiegazione). -->
+      <a class="pulsante" href="https://maps.app.goo.gl/mz9vrpBkt7EaQ6GK6" target="_blank" rel="noopener noreferrer">
+        Apri in Google Maps
+        <!-- Testo invisibile sullo schermo, letto solo dagli screen reader -->
+        <span class="solo-screen-reader">(si apre in una nuova scheda)</span>
+      </a>
+
+      <h3>Parcheggio</h3>
+      <p class="da-verificare">[DA VERIFICARE]</p>
     </section>
 
     <!-- ===== 4. RSVP ===== -->

@@ -60,8 +60,27 @@
 body,
 h1,
 h2,
+h3,
 p {
   margin: 0;
+}
+
+/* Un elemento con l'attributo "hidden" deve restare nascosto SEMPRE,
+   anche se più sotto gli diamo un altro "display" (es. grid).
+   !important = "questa regola vince sulle altre". */
+[hidden] {
+  display: none !important;
+}
+
+/* Testo invisibile sullo schermo ma letto dagli screen reader.
+   Non usiamo display:none perché lo nasconderebbe anche a loro. */
+.solo-screen-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 img {
@@ -264,11 +283,75 @@ strong {
   color: var(--bianco);
 }
 
-/* I numeri del conto alla rovescia */
-#conto-alla-rovescia span {
+/* Titoli piccoli dentro le sezioni (Quando, Dove, Parcheggio) */
+main h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-titoli);
+  font-weight: 500;
+  font-size: 1.5rem;
+  color: var(--bianco);
+}
+
+
+/* ----------------------------------------------------------
+   7a. CONTO ALLA ROVESCIA
+   ---------------------------------------------------------- */
+.data-in-chiaro {
+  margin-bottom: 1.5rem;
+  color: var(--azzurro);
+}
+
+/* I 4 riquadri affiancati.
+   "grid" crea una griglia; repeat(4, 1fr) = 4 colonne di uguale larghezza. */
+.conto {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.riquadro {
+  padding: 0.75rem 0.25rem;
+  border-top: 1px solid var(--oro);   /* sottile dettaglio dorato */
+  border-radius: 0.5rem;
+  background-color: var(--blu-profondo);
+}
+
+.numero {
+  display: block;         /* ogni numero su una riga sua, sopra l'etichetta */
   font-family: var(--font-titoli);
   font-size: 2rem;
+  line-height: 1.1;
   color: var(--bianco);
+}
+
+.etichetta {
+  display: block;
+  font-size: 0.75rem;     /* piccola: è solo un'etichetta, la data in chiaro è sopra */
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--azzurro);
+}
+
+.messaggio-data-passata {
+  font-family: var(--font-titoli);
+  font-size: 1.5rem;
+  color: var(--bianco);
+}
+
+
+/* ----------------------------------------------------------
+   7b. DOVE E QUANDO
+   ---------------------------------------------------------- */
+
+/* Segnaposto ben visibile per le informazioni ancora da confermare */
+.da-verificare {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 1px dashed var(--argento);
+  border-radius: 0.25rem;
+  letter-spacing: 0.05em;
 }
 
 
@@ -304,6 +387,14 @@ footer {
 
   main h2 {
     font-size: 2.5rem;
+  }
+
+  .conto {
+    gap: 1rem;
+  }
+
+  .numero {
+    font-size: 3rem;
   }
 }
 
