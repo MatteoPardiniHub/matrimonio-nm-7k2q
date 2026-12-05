@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--
+  og-image.html: STRUMENTO di supporto, non fa parte del sito.
+  Disegna l'immagine di anteprima del link (WhatsApp, Telegram...)
+  in una pagina di dimensione fissa 1200x630 pixel.
+  Si apre nel browser, si fa lo screenshot e lo si salva come img/anteprima.jpg.
+-->
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Immagine di anteprima 1200x630</title>
+  <!-- Questa pagina non deve comparire nei motori di ricerca -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <style>
+    /* ------------------------------------------------------
+       FONT: gli stessi file del sito, nella cartella fonts/.
+       "../" = sali di una cartella: da strumenti/ alla cartella principale.
+       ------------------------------------------------------ */
+    @font-face {
+      font-family: "Cormorant Garamond";
+      src: url("../fonts/cormorant-garamond-latin.woff2") format("woff2");
+      font-weight: 400 500;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "Montserrat";
+      src: url("../fonts/montserrat-latin.woff2") format("woff2");
+      font-weight: 300 400;
+      font-style: normal;
+    }
+
+    /* ------------------------------------------------------
+       PALETTE: copiata da css/style.css.
+       Se cambi un colore lì, aggiornalo anche qui.
+       ------------------------------------------------------ */
+    :root {
+      --blu-notte: #0B1530;
+      --blu-profondo: #16254D;
+      --azzurro: #A9C7EA;
+      --argento: #C9D1DC;
+      --oro: #C8A862;
+      --bianco: #F8F9FC;
+
+      --font-titoli: "Cormorant Garamond", Georgia, serif;
+      --font-testo: "Montserrat", Arial, sans-serif;
+    }
+
+    /* ------------------------------------------------------
+       LA SCHEDA: esattamente 1200x630 pixel, niente di più.
+       ------------------------------------------------------ */
+    html,
+    body {
+      margin: 0;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;   /* niente barre di scorrimento nello screenshot */
+    }
+
+    body {
+      /* flexbox: impila gli elementi in colonna, centrati */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+
+      /* Margini ampi: tutto il contenuto resta nella zona centrale,
+         perché alcune app ritagliano i bordi dell'immagine. */
+      padding: 80px 140px;
+      box-sizing: border-box;   /* il padding sta DENTRO i 1200x630 */
+
+      font-family: var(--font-testo);
+      text-align: center;
+      background-color: var(--blu-notte);
+
+      /* Cielo stellato fermo: ogni radial-gradient è una stella,
+         l'ultimo strato è la sfumatura del cielo. Nessuna animazione. */
+      background-image:
+        radial-gradient(circle at 8% 12%, var(--bianco) 1.2px, transparent 2px),
+        radial-gradient(circle at 27% 64%, var(--argento) 1.2px, transparent 2px),
+        radial-gradient(circle at 43% 31%, var(--bianco) 1.2px, transparent 2px),
+        radial-gradient(circle at 61% 83%, var(--azzurro) 1.2px, transparent 2px),
+        radial-gradient(circle at 74% 18%, var(--argento) 1.2px, transparent 2px),
+        radial-gradient(circle at 89% 52%, var(--bianco) 1.2px, transparent 2px),
+        radial-gradient(circle at 15% 91%, var(--azzurro) 1.2px, transparent 2px),
+        radial-gradient(circle at 52% 7%, var(--argento) 1.2px, transparent 2px),
+        radial-gradient(circle at 19% 38%, var(--bianco) 2px, transparent 3px),
+        radial-gradient(circle at 67% 71%, var(--azzurro) 2px, transparent 3px),
+        linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
+      background-size:
+        320px 320px, 320px 320px, 320px 320px, 320px 320px,
+        320px 320px, 320px 320px, 320px 320px, 320px 320px,
+        470px 470px, 470px 470px,
+        100% 100%;
+    }
+
+    /* Piccola stella dorata in alto */
+    .stella {
+      width: 44px;
+      height: 44px;
+      color: var(--oro);
+    }
+
+    /* "Ci sposiamo" */
+    .sottotitolo {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 0.35em;
+      color: var(--azzurro);
+    }
+
+    /* "Nadia & Matteo": grande, deve leggersi anche in miniatura */
+    h1 {
+      margin: 0;
+      font-family: var(--font-titoli);
+      font-weight: 500;
+      font-size: 128px;
+      line-height: 1;
+      color: var(--bianco);
+    }
+
+    .e-oro {
+      color: var(--oro);
+    }
+
+    /* Linea dorata sotto i nomi */
+    .linea {
+      width: 120px;
+      height: 2px;
+      margin: 6px 0;
+      background-color: var(--oro);
+    }
+
+    /* "11 settembre 2027" */
+    .data {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--argento);
+    }
+  </style>
+</head>
+
+<body>
+  <svg class="stella" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="currentColor"/>
+  </svg>
+
+  <p class="sottotitolo">Ci sposiamo</p>
+
+  <h1>Nadia <span class="e-oro">&amp;</span> Matteo</h1>
+
+  <div class="linea"></div>
+
+  <p class="data">11 settembre 2027</p>
+</body>
+
+</html>

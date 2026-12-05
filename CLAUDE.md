@@ -21,6 +21,7 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 
 ## Struttura file
 index.html, css/style.css, js/main.js, img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
+strumenti/ (pagine di supporto, non fanno parte del sito: es. og-image.html per l'anteprima),
 CLAUDE.md, .gitignore
 
 ## Sezioni della pagina (in questo ordine)
