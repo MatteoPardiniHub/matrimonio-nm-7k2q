@@ -49,8 +49,8 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 ## Regole tecniche
 - HTML semantico (header, main, section, footer), un solo h1, attributi alt sulle immagini.
 - Immagini in WebP, max 200 KB, con width/height e loading="lazy" sotto la copertina.
-  Unica eccezione: img/anteprima.jpg (1200x630, anteprima WhatsApp/Open Graph) è in JPG
-  perché WhatsApp non legge bene il WebP.
+  Unica eccezione: img/og-image.jpg (1200x630, anteprima WhatsApp/Open Graph) è in JPG
+  perché WhatsApp non legge bene il WebP. Si rigenera da strumenti/og-image.html.
 - Codice commentato in italiano, semplice e leggibile da un principiante.
 - Niente codice "furbo": meglio 10 righe chiare di 3 criptiche.
 
