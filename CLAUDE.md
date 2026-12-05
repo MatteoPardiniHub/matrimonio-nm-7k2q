@@ -4,7 +4,8 @@
 Sito web a pagina singola, mobile-first, in italiano, che funge da invito digitale
 per il matrimonio di Nadia e Matteo. Data: sabato 11 settembre 2027.
 Luogo (cerimonia e ricevimento): Agriturismo Cà del Facco, Salvirola (CR).
-Indirizzo da verificare sul sito ufficiale prima di pubblicarlo.
+Indirizzo (verificato): S.P. 20, Cascina Cà del Facco, 6, 26010 Salvirola (CR).
+Indirizzo pubblico del sito: https://matteopardinihub.github.io/matrimonio-nm-7k2q/
 
 ## Chi sono io
 Principiante assoluto. Spiegami ogni concetto la prima volta che compare, come un
@@ -47,6 +48,8 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 ## Regole tecniche
 - HTML semantico (header, main, section, footer), un solo h1, attributi alt sulle immagini.
 - Immagini in WebP, max 200 KB, con width/height e loading="lazy" sotto la copertina.
+  Unica eccezione: img/anteprima.jpg (1200x630, anteprima WhatsApp/Open Graph) è in JPG
+  perché WhatsApp non legge bene il WebP.
 - Codice commentato in italiano, semplice e leggibile da un principiante.
 - Niente codice "furbo": meglio 10 righe chiare di 3 criptiche.
 
