@@ -89,12 +89,15 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 - Il documento interno "Programma Matrimonio" (copione di regia su Google Drive) NON
   va copiato nel sito né nel repository: sul sito va solo il programma pubblico.
 - Il sito resta noindex (meta robots in index.html).
+- Nel sito entra solo il link pubblico /viewform del modulo RSVP; mai il link /edit né
+  quello del foglio delle risposte. Il modulo e il foglio stanno nel mio Google Drive,
+  accessibili solo a noi due.
 - Nessun tracciamento o analytics senza mia approvazione.
 
 ## Stato del progetto
 - Completati: Step 0-5 (scheletro, tema, conto alla rovescia e Dove e quando,
-  pubblicazione, programma, dove dormire, FAQ).
-- In corso: Step 6 (RSVP vero).
+  pubblicazione, programma, dove dormire, FAQ), Step 6a (modulo Google RSVP),
+  Step 6b (sezione RSVP collegata al modulo, risposte FAQ aggiornate).
 - Da fare: Step 7 (la nostra storia, lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

@@ -84,8 +84,11 @@ p {
 }
 
 /* Testo invisibile sullo schermo ma letto dagli screen reader.
-   Non usiamo display:none perché lo nasconderebbe anche a loro. */
-.solo-screen-reader {
+   Non usiamo display:none perché lo nasconderebbe anche a loro.
+   Due nomi per la stessa regola: .solo-screen-reader (usato in "Dove e quando")
+   e .sr-only (nome standard, usato nella sezione RSVP). */
+.solo-screen-reader,
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -363,6 +366,29 @@ main h3 {
   border: 1px dashed var(--argento);
   border-radius: 0.25rem;
   letter-spacing: 0.05em;
+}
+
+
+/* ----------------------------------------------------------
+   7b-bis. RSVP
+   Il pulsante usa già lo stile .pulsante (bordo oro, alto almeno 44px):
+   qui cambiamo solo il colore del contorno da tastiera.
+   ---------------------------------------------------------- */
+.pulsante-rsvp {
+  margin-top: 1.5rem;
+}
+
+/* Contorno ORO quando il pulsante è raggiunto con la tastiera (Tab) */
+.pulsante-rsvp:focus-visible {
+  outline-color: var(--oro);
+}
+
+/* Nota sotto il pulsante: testo secondario */
+main .rsvp-nota {
+  margin-top: 1.25rem;
+  font-size: 1rem;        /* 16px: il minimo leggibile */
+  font-weight: 300;
+  color: var(--azzurro);
 }
 
 

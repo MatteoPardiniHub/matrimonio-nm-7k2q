@@ -145,8 +145,22 @@
     <!-- ===== 4. RSVP ===== -->
     <section id="rsvp">
       <h2>Conferma la tua presenza</h2>
-      <!-- Segnaposto: il modulo vero arriverà in uno step successivo -->
-      <p>Il modulo per rispondere sarà disponibile a breve.</p>
+      <p>Per organizzare al meglio la giornata, conferma la tua presenza compilando il modulo: ci vogliono pochi minuti.</p>
+
+      <!-- DA COMPILARE: scadenza per rispondere.
+           Quando l'avete scelta, aggiungi qui una riga, per esempio:
+           <p>Ti chiediamo di rispondere entro il ...</p> -->
+
+      <!-- Link al modulo Google: SOLO il link pubblico che finisce con /viewform.
+           Mai il link /edit né quello del foglio delle risposte.
+           È un <a> (porta a un'altra pagina), non un <button>. -->
+      <a class="pulsante pulsante-rsvp" href="https://docs.google.com/forms/d/e/1FAIpQLSed-nTPA6Shx6DWQCarfC0JbStr2vt-UD4lCzuzYVdPYlkZhg/viewform" target="_blank" rel="noopener noreferrer">
+        Conferma la tua presenza
+        <!-- Letto solo dagli screen reader -->
+        <span class="sr-only">(si apre in una nuova scheda)</span>
+      </a>
+
+      <p class="rsvp-nota">Si apre un modulo di Google. I dati servono solo per organizzare il matrimonio: trovi i dettagli nel modulo.</p>
     </section>
 
     <!-- ===== 5. PROGRAMMA ===== -->
@@ -305,12 +319,12 @@
 
         <details class="faq-domanda">
           <summary>Posso portare un accompagnatore?</summary>
-          <p class="faq-risposta">Sì, potrai indicarlo nella conferma di partecipazione (RSVP), quando sarà disponibile.</p>
+          <p class="faq-risposta">Sì, potrai indicarlo nel modulo di conferma della presenza (sezione RSVP).</p>
         </details>
 
         <details class="faq-domanda">
           <summary>Ho allergie o intolleranze alimentari: come le segnalo?</summary>
-          <p class="faq-risposta">Potrai segnalarle nella conferma di partecipazione (RSVP), quando sarà disponibile.</p>
+          <p class="faq-risposta">Potrai segnalarle nel modulo di conferma della presenza (sezione RSVP).</p>
         </details>
 
       </div>
