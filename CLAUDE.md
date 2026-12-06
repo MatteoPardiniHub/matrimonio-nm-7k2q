@@ -16,7 +16,8 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 - HTML5, CSS3, JavaScript vanilla. NIENTE framework, NIENTE build tool, NIENTE npm.
 - Nessuna libreria esterna senza mia approvazione. Font in auto-hosting nella
   cartella fonts/ (woff2, sottoinsieme latino), niente Google Fonts:
-  Cormorant Garamond 400/500 per i titoli, Montserrat 300/400 per i testi.
+  Cormorant Garamond 400/500 per i titoli (+ 400 corsivo per le descrizioni del programma),
+  Montserrat 300/400 per i testi.
 - Python solo per eventuali script di supporto, mai dentro il sito.
 
 ## Struttura file
