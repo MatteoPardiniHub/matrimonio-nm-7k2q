@@ -531,6 +531,73 @@ main .sottotitolo-scheda {
 
 
 /* ----------------------------------------------------------
+   7e. DOMANDE FREQUENTI (FAQ)
+   La sezione è già larga al massimo 40rem (640px) e centrata,
+   grazie alla regola "main section" più sopra.
+   ---------------------------------------------------------- */
+.faq-lista {
+  margin-top: 1.5rem;
+  text-align: left;                   /* domande e risposte si leggono meglio a sinistra */
+  border-top: 1px solid var(--argento); /* linea anche sopra la prima domanda */
+}
+
+/* Ogni domanda: linea sottile sotto */
+.faq-domanda {
+  border-bottom: 1px solid var(--argento);
+}
+
+/* La domanda (sempre visibile, si tocca per aprire) */
+.faq-domanda summary {
+  display: flex;                      /* testo a sinistra, "+" a destra */
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;                /* 44px: comodo da toccare col dito */
+  padding: 0.75rem 0;
+  font-family: var(--font-testo);
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--bianco);
+  cursor: pointer;                    /* manina del mouse: "si può cliccare" */
+  list-style: none;                   /* nasconde il triangolino (Firefox, Chrome) */
+}
+
+/* Nasconde il triangolino anche in Safari */
+.faq-domanda summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Il "+" dorato a destra, creato dal CSS */
+.faq-domanda summary::after {
+  content: "+";
+  flex-shrink: 0;                     /* non si restringe se la domanda è lunga */
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--oro);
+}
+
+/* Quando la domanda è aperta, il "+" diventa "−" (segno meno tipografico) */
+.faq-domanda[open] summary::after {
+  content: "−";
+}
+
+/* Contorno dorato quando la domanda viene raggiunta con la tastiera (Tab) */
+.faq-domanda summary:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+
+/* La risposta */
+main .faq-risposta {
+  padding: 0 2rem 1.25rem 1rem;       /* rientro a sinistra e spazio dal "+" a destra */
+  font-weight: 300;
+  color: var(--argento);
+}
+
+
+/* ----------------------------------------------------------
    8. PIÈ DI PAGINA
    ---------------------------------------------------------- */
 footer {
