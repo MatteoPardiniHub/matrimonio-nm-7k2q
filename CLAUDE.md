@@ -16,6 +16,8 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 ## Stack (non cambiarlo senza chiedere)
 - HTML5, CSS3, JavaScript vanilla. NIENTE framework, NIENTE build tool, NIENTE npm.
 - Nessuna libreria esterna senza mia approvazione.
+- Si lavora sul ramo ui-animata; main è il sito pubblicato. Nessuna libreria esterna,
+  tranne GSAP (core) quando servirà, scaricato in vendor/ con versione fissata e mai da CDN.
 - Font in auto-hosting: file woff2 (sottoinsieme latino) nella cartella fonts/,
   dichiarati con @font-face in css/style.css. Cormorant Garamond 400/500 per i titoli
   (+ 400 corsivo per le descrizioni del programma), Montserrat 300/400 per i testi.
@@ -24,7 +26,8 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 - Python solo per eventuali script di supporto, mai dentro il sito.
 
 ## Struttura file
-index.html, css/style.css, js/main.js, img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
+index.html, css/style.css, js/main.js (conto alla rovescia), js/stelle.js (cielo stellato
+su canvas), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
 strumenti/ (pagine di servizio come og-image.html: non fanno parte del sito),
 CLAUDE.md, .gitignore
 
@@ -103,6 +106,7 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   pubblicazione, programma, dove dormire, FAQ), Step 6a (modulo Google RSVP),
   Step 6b (sezione RSVP collegata al modulo, risposte FAQ aggiornate).
 - In corso: Step 7a (La nostra storia): struttura pronta, foto e testi da inserire.
+- In verifica (ramo ui-animata): Step 10, passo 2 (cielo stellato con canvas, js/stelle.js).
 - Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

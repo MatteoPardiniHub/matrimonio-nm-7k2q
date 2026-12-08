@@ -122,57 +122,34 @@ body {
 
 
 /* ----------------------------------------------------------
-   5. CIELO STELLATO (solo CSS)
-   Ogni radial-gradient disegna UN puntino sfumato nella posizione
-   indicata da "at X% Y%". Tutti i puntini di uno strato stanno in
-   un riquadro (es. 320x320px) che si ripete su tutto lo schermo:
-   con tante stelle sparse nel riquadro, la ripetizione non si nota.
+   5. CIELO STELLATO
+   Due strati, uno sopra l'altro, entrambi DIETRO ai contenuti:
+   - body::before (z-index -2): la sfumatura blu, sempre visibile,
+     anche se JavaScript non parte;
+   - #cielo (z-index -1): il <canvas> dove js/stelle.js disegna
+     stelle, scintillio e stelle cadenti.
+   Gli z-index negativi li mettono sotto al testo, che resta
+   cliccabile e selezionabile.
    ---------------------------------------------------------- */
 
-/* Strato 1: stelle fisse + sfumatura da blu notte a blu profondo */
+/* Strato di base: sfumatura da blu notte a blu profondo */
 body::before {
   content: "";
   position: fixed;        /* resta fermo mentre la pagina scorre */
   inset: 0;               /* occupa tutto lo schermo */
-  z-index: -1;            /* sta DIETRO al contenuto */
-  background-image:
-    radial-gradient(circle at 8% 12%, var(--bianco) 1px, transparent 1.5px),
-    radial-gradient(circle at 27% 64%, var(--argento) 1px, transparent 1.5px),
-    radial-gradient(circle at 43% 31%, var(--bianco) 1px, transparent 1.5px),
-    radial-gradient(circle at 61% 83%, var(--azzurro) 1px, transparent 1.5px),
-    radial-gradient(circle at 74% 18%, var(--argento) 1px, transparent 1.5px),
-    radial-gradient(circle at 89% 52%, var(--bianco) 1px, transparent 1.5px),
-    radial-gradient(circle at 15% 91%, var(--azzurro) 1px, transparent 1.5px),
-    radial-gradient(circle at 52% 7%, var(--argento) 1px, transparent 1.5px),
-    linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
-  /* le prime 8 stelle usano un riquadro di 320px; la sfumatura copre tutto lo schermo */
-  background-size:
-    320px 320px, 320px 320px, 320px 320px, 320px 320px,
-    320px 320px, 320px 320px, 320px 320px, 320px 320px,
-    100% 100%;
+  z-index: -2;            /* il più in fondo di tutti */
+  background-image: linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
 }
 
-/* Strato 2: poche stelle un po' più grandi che "scintillano" piano.
-   Il riquadro qui è di 470px: diverso dal primo, così i due strati
-   non si allineano mai e il cielo sembra più casuale. */
-body::after {
-  content: "";
+/* La tela delle stelle */
+#cielo {
   position: fixed;
   inset: 0;
-  z-index: -1;
-  pointer-events: none;   /* non blocca i clic */
-  background-image:
-    radial-gradient(circle at 19% 38%, var(--bianco) 1.5px, transparent 2px),
-    radial-gradient(circle at 67% 71%, var(--azzurro) 1.5px, transparent 2px),
-    radial-gradient(circle at 83% 9%, var(--bianco) 1.5px, transparent 2px);
-  background-size: 470px 470px;
-  animation: scintillio 5s ease-in-out infinite alternate;
-}
-
-/* L'animazione: le stelle passano da quasi spente ad accese */
-@keyframes scintillio {
-  from { opacity: 0.25; }
-  to   { opacity: 1; }
+  z-index: -1;            /* sopra la sfumatura, sotto i contenuti */
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;   /* i tocchi e i clic "passano attraverso" */
 }
 
 
@@ -833,9 +810,7 @@ footer {
     scroll-behavior: auto;
   }
 
-  body::after {
-    animation: none;      /* stelle ferme */
-  }
+  /* Le stelle del canvas le ferma direttamente js/stelle.js */
 
   .pulsante {
     transition: none;
