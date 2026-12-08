@@ -112,6 +112,8 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".
 
 ## Modo di lavorare
+- All'inizio di ogni sessione leggi docs/passaggio-consegne.md, se esiste, e riassumilo
+  in 5 righe prima di lavorare.
 - Un passo alla volta; aspetta la mia conferma prima del successivo.
 - Ogni step funzionante va salvato con un commit, con messaggio chiaro in italiano.
   Il commit e il push li faccio io dopo la verifica: tu non li fai mai, a meno che

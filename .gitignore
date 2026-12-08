@@ -15,6 +15,9 @@ privato/
 # --- Impostazioni locali di Claude Code (personali, non fanno parte del sito) ---
 .claude/settings.local.json
 
+# --- Passaggio di consegne tra sessioni di Claude (appunti locali) ---
+docs/passaggio-consegne.md
+
 # --- File temporanei di Python (per eventuali script di supporto) ---
 __pycache__/
 *.pyc
