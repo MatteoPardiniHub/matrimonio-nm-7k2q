@@ -192,6 +192,230 @@ body {
 
 
 /* ----------------------------------------------------------
+   5b. BUSTA D'APERTURA (Step 10, passo 3)
+   Si vede solo quando <html> ha la classe "con-busta", aggiunta
+   dallo script di sicurezza nella <head> di index.html.
+   ---------------------------------------------------------- */
+
+#busta {
+  /* --- DIMENSIONE DELLA BUSTA: i valori da modificare per ingrandirla
+     o rimpicciolirla. min() sceglie il più piccolo dei tre:
+     - 82vw: l'82% della larghezza dello schermo (sul telefono resta
+       circa il 9% di margine per lato);
+     - 760px: il tetto sugli schermi grandi;
+     - 62vh * 1.49: mai più alta del 62% dello schermo
+       (1.49 = 1170 / 785, il rapporto larghezza/altezza dell'immagine). */
+  --busta-larghezza: min(82vw, 760px, 62vh * 1.49);
+
+  /* --- MISURE DEI PEZZI, in PIXEL DELL'IMMAGINE img/busta.webp
+     (numeri senza unità, letti sull'immagine originale 1170x785).
+     Se l'immagine cambia: rileggi le coordinate con un programma di
+     grafica e aggiorna SOLO questi numeri. */
+  --img-larghezza: 1170;
+  --img-altezza: 785;
+  --falda-spalla-sx: 62;     /* altezza (y) dove il bordo della falda tocca il lato sinistro */
+  --falda-spalla-dx: 65;     /* altezza (y) dove il bordo della falda tocca il lato destro */
+  --punta-x: 590;            /* punta della falda (nascosta sotto il sigillo) */
+  --punta-y: 606;
+  --sigillo-x: 587;          /* centro del sigillo */
+  --sigillo-y: 555;
+  --sigillo-raggio: 141;     /* raggio del sigillo, ceralacca compresa */
+  --sovrapposizione: 3;      /* la tasca continua 3 px SOTTO la falda: niente cuciture */
+
+  /* --- Conversione in percentuali (non serve toccarle).
+     Esempio: 62 / 785 * 100% = 7.9% dell'altezza della busta. */
+  --spalla-sx: calc(var(--falda-spalla-sx) / var(--img-altezza) * 100%);
+  --spalla-dx: calc(var(--falda-spalla-dx) / var(--img-altezza) * 100%);
+  --punta-x-pct: calc(var(--punta-x) / var(--img-larghezza) * 100%);
+  --punta-y-pct: calc(var(--punta-y) / var(--img-altezza) * 100%);
+  --spalla-sx-tasca: calc((var(--falda-spalla-sx) - var(--sovrapposizione)) / var(--img-altezza) * 100%);
+  --spalla-dx-tasca: calc((var(--falda-spalla-dx) - var(--sovrapposizione)) / var(--img-altezza) * 100%);
+  --punta-y-tasca: calc((var(--punta-y) - var(--sovrapposizione)) / var(--img-altezza) * 100%);
+  --sigillo-x-pct: calc(var(--sigillo-x) / var(--img-larghezza) * 100%);
+  --sigillo-y-pct: calc(var(--sigillo-y) / var(--img-altezza) * 100%);
+  --sigillo-raggio-x: calc(var(--sigillo-raggio) / var(--img-larghezza) * 100%);  /* in % della larghezza */
+  --sigillo-raggio-y: calc(var(--sigillo-raggio) / var(--img-altezza) * 100%);   /* in % dell'altezza */
+
+  /* --- Il contenitore a tutta pagina --- */
+  display: none;             /* nascosta di base: senza JavaScript non compare mai */
+  position: fixed;
+  inset: 0;
+  z-index: 10;               /* sopra ai contenuti */
+  background: transparent;   /* dietro si vedono il cielo e le stelle */
+}
+
+/* Con la classe "con-busta": la busta compare, centrata.
+   display: grid + place-content: center = tutto al centro dello schermo,
+   la busta sopra e il pulsante "Salta" sotto. */
+html.con-busta #busta {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+
+/* Con la busta: niente scorrimento della pagina... */
+html.con-busta {
+  overflow: hidden;
+}
+
+/* ...e il sito resta nascosto. Si nasconde ogni "figlio diretto" del body
+   TRANNE lo sfondo, la tela delle stelle e la busta (e gli script).
+   visibility: hidden (e non display: none): gli elementi restano al loro
+   posto e con la loro misura, solo invisibili e non cliccabili. */
+html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
+  visibility: hidden;
+}
+
+/* La "scena": il riquadro della busta, con le proporzioni dell'immagine */
+.busta-scena {
+  position: relative;
+  width: var(--busta-larghezza);
+  aspect-ratio: var(--img-larghezza) / var(--img-altezza);   /* 1170 / 785 */
+}
+
+/* Ombra: un'ellisse scura e sfumata appena sotto la busta.
+   È un elemento a sé: NIENTE filter né drop-shadow sulla busta,
+   perché nel passo 3b la busta diventerà 3D. */
+.busta-ombra {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -7%;
+  height: 16%;
+  background-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 70%);
+  pointer-events: none;
+}
+
+/* Il contenitore dei pezzi (nel passo 3b diventerà lo spazio 3D) */
+.busta {
+  position: absolute;
+  inset: 0;
+}
+
+/* Regole comuni ai tre pezzi: ognuno è l'immagine intera, grande quanto
+   la busta. Il clip-path decide quale parte se ne vede. */
+.busta__pezzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;          /* i clic li riceve solo il pulsante */
+  user-select: none;             /* non si seleziona trascinando */
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;   /* su iPhone: niente menu "salva immagine" */
+}
+
+/* NOTA sui punti a -1% e 101%: i poligoni escono di un soffio dall'immagine.
+   Se il bordo del ritaglio coincidesse con il bordo dell'immagine, il browser
+   ne ammorbidirebbe due volte l'ultimo pixel (una riga più scura sui lati).
+   Fuori dall'immagine non c'è nulla da disegnare, quindi non cambia altro. */
+
+/* 1) TASCA: tutto tranne il triangolo della falda.
+   I punti del poligono, in ordine: spalla sinistra, punta, spalla destra,
+   poi giù fino agli angoli in basso.
+   Il bordo in alto sale di --sovrapposizione: resta nascosto sotto la falda. */
+.busta__tasca {
+  z-index: 1;
+  clip-path: polygon(
+    -1% var(--spalla-sx-tasca),
+    0 var(--spalla-sx-tasca),
+    var(--punta-x-pct) var(--punta-y-tasca),
+    100% var(--spalla-dx-tasca),
+    101% var(--spalla-dx-tasca),
+    101% 101%,
+    -1% 101%
+  );
+}
+
+/* 2) FALDA: il triangolo in alto, sopra la tasca.
+   I punti: angoli in alto, spalla destra, punta, spalla sinistra.
+   transform-origin: in alto al centro, cioè la "cerniera" attorno a cui
+   ruoterà nel passo 3b. */
+.busta__falda {
+  z-index: 2;
+  transform-origin: top center;
+  clip-path: polygon(
+    -1% -1%,
+    101% -1%,
+    101% var(--spalla-dx),
+    100% var(--spalla-dx),
+    var(--punta-x-pct) var(--punta-y-pct),
+    0 var(--spalla-sx),
+    -1% var(--spalla-sx)
+  );
+}
+
+/* 3) SIGILLO: un cerchio sopra la falda.
+   ellipse(raggio-orizzontale raggio-verticale at centro): i due raggi sono
+   la STESSA misura in pixel, scritta in % della larghezza e dell'altezza,
+   quindi sullo schermo il risultato è un cerchio. */
+.busta__sigillo {
+  z-index: 3;
+  clip-path: ellipse(
+    var(--sigillo-raggio-x) var(--sigillo-raggio-y)
+    at var(--sigillo-x-pct) var(--sigillo-y-pct)
+  );
+}
+
+/* Il pulsante trasparente sopra il sigillo: rotondo, almeno 44px */
+.busta__apri {
+  position: absolute;
+  z-index: 4;
+  left: var(--sigillo-x-pct);
+  top: var(--sigillo-y-pct);
+  width: calc(var(--sigillo-raggio-x) * 2);
+  min-width: 2.75rem;            /* 44px */
+  aspect-ratio: 1;               /* alto quanto largo */
+  transform: translate(-50%, -50%);   /* centrato sul sigillo */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Contorno oro quando si arriva al pulsante con la tastiera */
+.busta__apri:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 4px;
+}
+
+/* Pulsante "Salta": discreto, ma comodo da toccare */
+.busta-salta {
+  min-height: 2.75rem;           /* 44px */
+  min-width: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--argento);
+  font-family: var(--font-testo);
+  font-size: 1rem;               /* 16px */
+  letter-spacing: 0.1em;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.busta-salta:hover {
+  color: var(--bianco);
+}
+
+.busta-salta:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 4px;
+}
+
+/* La copertina riceve il focus quando la busta si chiude: non è un
+   comando, quindi non serve il contorno. */
+#copertina:focus {
+  outline: none;
+}
+
+
+/* ----------------------------------------------------------
    6. COPERTINA
    ---------------------------------------------------------- */
 #copertina {

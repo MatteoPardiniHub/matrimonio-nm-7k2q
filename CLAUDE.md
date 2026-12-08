@@ -27,7 +27,7 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 
 ## Struttura file
 index.html, css/style.css, js/main.js (conto alla rovescia), js/stelle.js (cielo stellato
-su canvas, strato leggero sopra l'immagine di sfondo), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
+su canvas, strato leggero sopra l'immagine di sfondo), js/busta.js (busta d'apertura), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
 strumenti/ (pagine di servizio come og-image.html: non fanno parte del sito),
 CLAUDE.md, .gitignore
 
@@ -83,9 +83,12 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   senza metadati di posizione (EXIF).
 - Immagini ammesse nel sito: img/og-image.jpg, le foto della storia in img/storia/,
   img/sfondo-cielo.webp (1672x941, schermi larghi) e img/sfondo-cielo-verticale.webp
-  (941x1672, telefono), e (in arrivo) img/busta.webp. Lo sfondo è l'immagine della
+  (941x1672, telefono), e img/busta.webp (1170x785). Lo sfondo è l'immagine della
   copertina: niente loading="lazy", ha preload con media. Gli originali PNG restano
   fuori dal repository.
+- img/busta.webp è l'unico asset della busta (crop dell'originale, che resta fuori dal
+  repository). Le scritte dell'immagine sono "cotte" e non modificabili nel codice.
+  Le misure dei pezzi sono variabili CSS da ricalibrare se l'immagine cambia.
 - Codice commentato in italiano, semplice e leggibile da un principiante.
 - Niente codice "furbo": meglio 10 righe chiare di 3 criptiche.
 
@@ -115,6 +118,10 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   stelle cadenti ogni 3-8 s, a volte in coppia, max 2) e passo 2c (sfondo a immagine
   con <picture>, versione verticale e orizzontale, velo per la leggibilità; canvas
   alleggerito con toni caldi). Via Lattea (2b) rimossa: le nebulose sono nell'immagine.
+- In verifica (ramo ui-animata): Step 10, passo 3, sottopasso 3a (busta chiusa e
+  statica: tasca, falda e sigillo ritagliati con clip-path dalla stessa immagine,
+  salvagente inline di 4 s, pulsanti "Apri l'invito" e "Salta", tasto Esc).
+  Sottopassi 3b-3e (animazioni) da fare.
 - Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

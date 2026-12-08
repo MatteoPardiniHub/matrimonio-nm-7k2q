@@ -48,6 +48,26 @@
   <link rel="preload" as="image" href="img/sfondo-cielo-verticale.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
   <link rel="preload" as="image" href="img/sfondo-cielo.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
 
+  <!-- PRELOAD della busta: è la prima cosa che l'invitato vede, la chiedo subito -->
+  <link rel="preload" as="image" href="img/busta.webp" type="image/webp" fetchpriority="high">
+
+  <!-- BUSTA: SCRIPT DI SICUREZZA ("salvagente").
+       1) Aggiunge la classe "con-busta" a <html>: il CSS mostra la busta e
+          nasconde il sito. Se JavaScript è disattivato questo non succede mai,
+          quindi il sito si vede normalmente e la busta non compare.
+       2) Dopo 4 secondi controlla che js/busta.js sia partito (lo segnala
+          mettendo window.__bustaPronta = true). Se non è partito, toglie la
+          classe: così nessuno resta bloccato davanti a una busta che non si apre.
+       È scritto qui, "in linea", perché deve agire PRIMA che la pagina appaia. -->
+  <script>
+    document.documentElement.classList.add("con-busta");
+    setTimeout(function () {
+      if (window.__bustaPronta !== true) {
+        document.documentElement.classList.remove("con-busta");
+      }
+    }, 4000);
+  </script>
+
   <!-- Collega il foglio di stile (l'aspetto grafico della pagina) -->
   <link rel="stylesheet" href="css/style.css">
 
@@ -56,6 +76,9 @@
 
   <!-- Cielo stellato animato (disegna nel <canvas id="cielo">) -->
   <script src="js/stelle.js" defer></script>
+
+  <!-- Busta d'apertura: pulsanti "Apri l'invito", "Salta" e tasto Esc -->
+  <script src="js/busta.js" defer></script>
 </head>
 
 <body>
@@ -77,8 +100,43 @@
        aria-hidden: è solo decorazione, gli screen reader la saltano. -->
   <canvas id="cielo" aria-hidden="true"></canvas>
 
+  <!-- ===== BUSTA D'APERTURA (Step 10, passo 3) =====
+       Copre la pagina finché l'invitato non la apre. Lo sfondo è trasparente:
+       dietro si vedono il cielo e le stelle. Si vede solo se <html> ha la
+       classe "con-busta" (vedi lo script di sicurezza nella <head>).
+       role="dialog" e aria-modal="true": per gli screen reader è una
+       finestra in primo piano, il resto della pagina non conta. -->
+  <div id="busta" role="dialog" aria-modal="true" aria-label="Invito al matrimonio di Nadia e Matteo">
+
+    <!-- Testo per gli screen reader: le scritte vere sono "dentro" l'immagine -->
+    <p class="sr-only">Invito al matrimonio di Nadia e Matteo, sabato 11 settembre 2027. Apri la busta per entrare nel sito.</p>
+
+    <div class="busta-scena">
+      <!-- Ombra morbida sotto la busta (elemento separato: niente filter sulla busta) -->
+      <div class="busta-ombra" aria-hidden="true"></div>
+
+      <!-- La busta: TRE PEZZI ritagliati dalla STESSA immagine (vedi css/style.css) -->
+      <div class="busta">
+        <!-- 1) Tasca: tutto tranne il triangolo della falda -->
+        <img class="busta__pezzo busta__tasca" src="img/busta.webp" alt="" aria-hidden="true" draggable="false" width="1170" height="785" fetchpriority="high">
+        <!-- 2) Falda: il triangolo in alto, ruoterà attorno al bordo superiore -->
+        <img class="busta__pezzo busta__falda" src="img/busta.webp" alt="" aria-hidden="true" draggable="false">
+        <!-- 3) Sigillo: il cerchio di ceralacca -->
+        <img class="busta__pezzo busta__sigillo" src="img/busta.webp" alt="" aria-hidden="true" draggable="false">
+
+        <!-- Pulsante vero, trasparente, sopra il sigillo -->
+        <button type="button" class="busta__apri" id="busta-apri" aria-label="Apri l'invito"></button>
+      </div>
+    </div>
+
+    <!-- Per chi vuole entrare subito -->
+    <button type="button" class="busta-salta" id="busta-salta">Salta</button>
+  </div>
+
   <!-- ===== 1. COPERTINA ===== -->
-  <header id="copertina">
+  <!-- tabindex="-1": la copertina può ricevere il focus da JavaScript (quando
+       la busta si chiude) ma non entra nel giro del tasto Tab. -->
+  <header id="copertina" tabindex="-1">
     <!-- Stella decorativa disegnata in SVG (grafica fatta di forme).
          aria-hidden="true": i lettori di schermo la saltano, perché è solo decorazione.
          fill="currentColor": prende il colore dal CSS (proprietà "color"). -->
