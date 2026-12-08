@@ -27,7 +27,7 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 
 ## Struttura file
 index.html, css/style.css, js/main.js (conto alla rovescia), js/stelle.js (cielo stellato
-su canvas), js/via-lattea.js (fascia di Via Lattea statica su canvas), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
+su canvas, strato leggero sopra l'immagine di sfondo), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
 strumenti/ (pagine di servizio come og-image.html: non fanno parte del sito),
 CLAUDE.md, .gitignore
 
@@ -81,6 +81,11 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   Ammesse in JPG anche le foto della coppia in img/storia/ (01-primo-incontro.jpg ...
   05-estate-2026.jpg): solo JPG ottimizzati, circa 800 px di larghezza, sotto i 150 KB,
   senza metadati di posizione (EXIF).
+- Immagini ammesse nel sito: img/og-image.jpg, le foto della storia in img/storia/,
+  img/sfondo-cielo.webp (1672x941, schermi larghi) e img/sfondo-cielo-verticale.webp
+  (941x1672, telefono), e (in arrivo) img/busta.webp. Lo sfondo è l'immagine della
+  copertina: niente loading="lazy", ha preload con media. Gli originali PNG restano
+  fuori dal repository.
 - Codice commentato in italiano, semplice e leggibile da un principiante.
 - Niente codice "furbo": meglio 10 righe chiare di 3 criptiche.
 
@@ -107,8 +112,9 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   Step 6b (sezione RSVP collegata al modulo, risposte FAQ aggiornate).
 - In corso: Step 7a (La nostra storia): struttura pronta, foto e testi da inserire.
 - In verifica (ramo ui-animata): Step 10, passo 2 (cielo stellato con canvas, js/stelle.js;
-  stelle cadenti ogni 3-8 s, a volte in coppia, max 2) e sottopasso 2b (Via Lattea
-  statica, js/via-lattea.js).
+  stelle cadenti ogni 3-8 s, a volte in coppia, max 2) e passo 2c (sfondo a immagine
+  con <picture>, versione verticale e orizzontale, velo per la leggibilità; canvas
+  alleggerito con toni caldi). Via Lattea (2b) rimossa: le nebulose sono nell'immagine.
 - Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

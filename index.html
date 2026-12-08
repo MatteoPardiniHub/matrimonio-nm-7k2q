@@ -41,14 +41,18 @@
        "summary_large_image" = mostra l'immagine grande, sopra il titolo -->
   <meta name="twitter:card" content="summary_large_image">
 
+  <!-- PRELOAD dello sfondo: "scarica subito questa immagine, servirà presto".
+       Sono due, ognuno con il suo "media": il browser scarica SOLO quello
+       adatto allo schermo (verticale per il telefono, orizzontale per il computer).
+       Le stesse soglie (767/768 px) sono nel <picture> dello sfondo, più sotto. -->
+  <link rel="preload" as="image" href="img/sfondo-cielo-verticale.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="img/sfondo-cielo.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
+
   <!-- Collega il foglio di stile (l'aspetto grafico della pagina) -->
   <link rel="stylesheet" href="css/style.css">
 
   <!-- Collega lo script JavaScript. "defer" = eseguilo dopo aver letto tutto l'HTML -->
   <script src="js/main.js" defer></script>
-
-  <!-- Via Lattea statica (disegna nel <canvas id="via-lattea">) -->
-  <script src="js/via-lattea.js" defer></script>
 
   <!-- Cielo stellato animato (disegna nel <canvas id="cielo">) -->
   <script src="js/stelle.js" defer></script>
@@ -57,9 +61,17 @@
 <body>
   <!-- Il <body> contiene tutto ciò che si vede nella pagina -->
 
-  <!-- Tela su cui js/via-lattea.js disegna la Via Lattea. Sta dietro alle stelle.
-       aria-hidden: è solo decorazione, gli screen reader la saltano. -->
-  <canvas id="via-lattea" aria-hidden="true"></canvas>
+  <!-- SFONDO: l'immagine del cielo, ferma dietro a tutto.
+       aria-hidden e alt="": è solo decorazione, gli screen reader la saltano.
+       <picture> sceglie l'immagine giusta: se lo schermo è largo al massimo
+       767 px usa la versione verticale (<source>), altrimenti quella
+       orizzontale (<img>). Il velo per la leggibilità è disegnato dal CSS. -->
+  <div class="sfondo" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 767px)" srcset="img/sfondo-cielo-verticale.webp" type="image/webp">
+      <img src="img/sfondo-cielo.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
 
   <!-- Tela su cui js/stelle.js disegna il cielo. Sta dietro ai contenuti.
        aria-hidden: è solo decorazione, gli screen reader la saltano. -->

@@ -1,8 +1,10 @@
 // ==========================================================
 // stelle.js: il cielo stellato animato, disegnato su un <canvas>.
 //
-// Il <canvas id="cielo"> sta dietro a tutti i contenuti (vedi css/style.css).
-// Se questo script non parte, resta comunque la sfumatura blu del CSS:
+// Il <canvas id="cielo"> sta sopra l'immagine di sfondo (.sfondo) e dietro
+// a tutti i contenuti (vedi css/style.css). È uno strato LEGGERO: poche
+// stelle che scintillano e qualche stella cadente.
+// Se questo script non parte, resta comunque l'immagine del cielo:
 // il sito funziona lo stesso ("miglioramento progressivo").
 // Nessuna libreria: solo JavaScript del browser.
 // ==========================================================
@@ -18,6 +20,11 @@ const STELLE_MIN = 120;
 const STELLE_MAX = 300;
 const AREA_PER_STELLA = 3500;
 
+// Quota di stelle davvero disegnate (0.4 = 40%, cioè il 60% in meno).
+// Le stelle principali ora sono nell'immagine di sfondo: il canvas
+// aggiunge solo un leggero scintillio sopra.
+const QUOTA_STELLE_DISEGNATE = 0.4;
+
 // Dimensioni. Il raggio è in pixel.
 // ESPONENTE_DIMENSIONI: più è alto, più stelle piccole e meno stelle grandi.
 // (1 = tutte le dimensioni ugualmente probabili; 3 = cielo "naturale")
@@ -26,6 +33,9 @@ const RAGGIO_MIN = 0.35;
 const RAGGIO_MAX = 1.6;
 
 // Alone morbido attorno alle stelle più grandi.
+// MOSTRA_ALONE = false: spento, perché le stelle grandi con i raggi
+// sono già nell'immagine. Metti true per riaccenderlo.
+const MOSTRA_ALONE = false;
 const SOGLIA_ALONE = 1.0;          // raggio minimo per avere l'alone
 const ALONE_MOLTIPLICATORE = 7;    // l'alone è largo 7 volte il raggio della stella
 const ALONE_OPACITA = 0.45;        // quanto è visibile l'alone (0 = invisibile, 1 = pieno)
@@ -49,12 +59,14 @@ const STRATI = [
 // Colori delle stelle, come "rosso, verde, blu".
 // ECCEZIONE MOTIVATA alla regola "colori solo dalle variabili CSS":
 // il canvas disegna con JavaScript e non legge direttamente le variabili CSS;
-// inoltre il tono caldo delle stelle non fa parte della palette del sito.
-// Sono colori "naturali" del cielo, non colori dell'interfaccia.
+// inoltre i toni caldi delle stelle non fanno parte della palette del sito.
+// Sono colori "naturali" del cielo, scelti per accordarsi con le stelle
+// dorate dell'immagine di sfondo: non sono colori dell'interfaccia.
 const COLORI_STELLE = [
-  { rgb: "255, 255, 255", peso: 0.60 },   // bianco
-  { rgb: "205, 222, 255", peso: 0.28 },   // azzurrino
-  { rgb: "255, 232, 205", peso: 0.12 }    // leggermente caldo
+  { rgb: "255, 244, 226", peso: 0.55 },   // bianco caldo
+  { rgb: "255, 214, 150", peso: 0.28 },   // oro chiaro
+  { rgb: "240, 185, 110", peso: 0.12 },   // ambra
+  { rgb: "215, 228, 255", peso: 0.05 }    // un pizzico di azzurro
 ];
 
 // Stelle cadenti (tempi in secondi).
@@ -215,7 +227,7 @@ function avviaCieloStellato() {
     if (numero > STELLE_MAX) {
       numero = STELLE_MAX;
     }
-    stelleAttive = Math.round(numero * fattoreDegrado);
+    stelleAttive = Math.round(numero * QUOTA_STELLE_DISEGNATE * fattoreDegrado);
   }
 
   function ridimensiona() {
@@ -358,7 +370,7 @@ function avviaCieloStellato() {
 
       // Alone (solo stelle grandi): copio lo sprite già pronto
       const sprite = spriteAloni[s.colore];
-      if (s.raggio >= SOGLIA_ALONE && sprite) {
+      if (MOSTRA_ALONE && s.raggio >= SOGLIA_ALONE && sprite) {
         const r = s.raggio * ALONE_MOLTIPLICATORE;
         ctx.globalAlpha = luce * ALONE_OPACITA;
         ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);

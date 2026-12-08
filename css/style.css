@@ -54,6 +54,10 @@
   --oro: #C8A862;
   --bianco: #F8F9FC;
 
+  /* Opacità del velo blu notte sopra l'immagine di sfondo (da 0 a 1).
+     Il centro dello schermo è un po' più scuro (+0.15): vedi .sfondo::after */
+  --velo-sfondo: 0.30;
+
   --font-titoli: "Cormorant Garamond", Georgia, serif;
   --font-testo: "Montserrat", Arial, sans-serif;
 }
@@ -118,51 +122,72 @@ body {
   font-size: 1rem;        /* 16px: il minimo per leggere bene sul telefono */
   line-height: 1.6;       /* spazio tra le righe: 1,6 volte la grandezza del testo */
   color: var(--argento);
+  background-color: var(--blu-notte);  /* come html: niente lampo bianco */
+  /* isolation: isolate fa del body un "contesto di impilamento" a sé:
+     il suo sfondo blu resta IN FONDO, sotto .sfondo e #cielo (z-index negativi).
+     Senza, lo sfondo del body coprirebbe immagine e stelle. */
+  isolation: isolate;
 }
 
 
 /* ----------------------------------------------------------
    5. CIELO STELLATO
-   Tre strati, uno sopra l'altro, tutti DIETRO ai contenuti:
-   - body::before (z-index -3): la sfumatura blu, sempre visibile,
-     anche se JavaScript non parte;
-   - #via-lattea (z-index -2): il <canvas> dove js/via-lattea.js
-     disegna una volta la fascia della Via Lattea (statica);
+   Strati, dal fondo verso l'alto, tutti DIETRO ai contenuti:
+   - html e body: colore blu notte (nessun lampo bianco al caricamento);
+   - .sfondo (z-index -2): sfumatura blu di riserva, sopra l'immagine
+     del cielo, sopra ancora il VELO scuro per la leggibilità;
    - #cielo (z-index -1): il <canvas> dove js/stelle.js disegna
-     stelle, scintillio e stelle cadenti.
+     poche stelle che scintillano e le stelle cadenti.
    Gli z-index negativi li mettono sotto al testo, che resta
    cliccabile e selezionabile.
    ---------------------------------------------------------- */
 
-/* Strato di base: sfumatura da blu notte a blu profondo */
-body::before {
-  content: "";
+/* Il contenitore dello sfondo. In futuro sarà l'UNICO elemento
+   animato con transform: per ora è fermo. */
+.sfondo {
   position: fixed;        /* resta fermo mentre la pagina scorre */
   inset: 0;               /* occupa tutto lo schermo */
-  z-index: -3;            /* il più in fondo di tutti */
+  z-index: -2;            /* il più in fondo di tutti gli strati */
+  pointer-events: none;   /* i tocchi e i clic "passano attraverso" */
+  /* Riserva: se l'immagine non arriva, resta questa sfumatura */
   background-image: linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
 }
 
-/* Le due tele (Via Lattea e stelle): stesse regole di base.
-   La virgola tra i due selettori = "vale per entrambi". */
-#via-lattea,
+/* L'immagine riempie tutto lo schermo senza deformarsi.
+   object-fit: cover = ingrandisce finché copre tutto, taglia ciò che avanza;
+   object-position: center = il taglio è uguale da entrambi i lati. */
+.sfondo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Il VELO: un "vetro" blu notte semitrasparente sopra l'immagine.
+   Più scuro al centro (dove sta il testo), più leggero ai bordi
+   (dove le nebulose restano visibili). --velo-sfondo è definita
+   in :root: alzala per un cielo più scuro, abbassala per più luce. */
+.sfondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    ellipse at center,
+    rgba(11, 21, 48, calc(var(--velo-sfondo) + 0.15)) 0%,   /* centro: blu notte più fitto */
+    rgba(11, 21, 48, var(--velo-sfondo)) 75%                /* bordi: valore base */
+  );
+}
+
+/* La tela delle stelle: sopra lo sfondo, sotto i contenuti */
 #cielo {
   position: fixed;
   inset: 0;
+  z-index: -1;
   display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;   /* i tocchi e i clic "passano attraverso" */
-}
-
-/* La Via Lattea: sopra la sfumatura, sotto le stelle */
-#via-lattea {
-  z-index: -2;
-}
-
-/* Le stelle: sopra la Via Lattea, sotto i contenuti */
-#cielo {
-  z-index: -1;
+  pointer-events: none;
 }
 
 
