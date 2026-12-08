@@ -246,19 +246,8 @@ body {
   /* --- SCENA 3D --- */
   --busta-prospettiva: 1400px;   /* distanza dell'occhio: più piccola = 3D più marcato */
 
-  /* --- LETTERA (misure in % della busta) --- */
-  --lettera-larghezza: 84%;
-  --lettera-altezza: 84%;
-  --lettera-basso: 2%;           /* distanza dal fondo della busta, a busta chiusa */
-  --lettera-salita: -55%;        /* quanto sale aprendo (in % della sua altezza; negativo = in su) */
-
-  /* --- TEMPI DELLE TRANSIZIONI ---
-     provvisori: nel 3c li sostituisce una timeline GSAP */
-  --t-falda: 0.9s;               /* rotazione della falda */
-  --t-falda-meta: calc(var(--t-falda) / 2);   /* metà rotazione: la falda passa sotto la lettera */
-  --t-sigillo: 0.25s;            /* il sigillo svanisce */
-  --t-lettera: 0.8s;             /* la lettera sale */
-  --t-lettera-ritardo: 0.7s;     /* la lettera parte quando la falda è quasi aperta */
+  /* I tempi dell'apertura NON sono qui: li decide js/busta.js
+     (DURATA_TOTALE e FASI), con una timeline GSAP. */
 
   /* --- Il contenitore a tutta pagina --- */
   display: none;             /* nascosta di base: senza JavaScript non compare mai */
@@ -300,6 +289,15 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   aspect-ratio: var(--img-larghezza) / var(--img-altezza);   /* 1170 / 785 */
 }
 
+/* ZOOM: involucro grande quanto la cornice. È l'UNICO elemento della busta
+   che js/busta.js ingrandisce (scale + spostamento), verso il centro della
+   zona scura dell'interno. Lo zoom sta qui, sopra alla scena 3D, perché un
+   transform sulla scena stessa (o su chi ha figli in 3D) appiattirebbe la falda. */
+.busta-zoom {
+  position: absolute;
+  inset: 0;
+}
+
 /* Ombra: un'ellisse scura e sfumata appena sotto la busta.
    È un elemento a sé: NIENTE filter né drop-shadow sulla busta (romperebbero il 3D). */
 .busta-ombra {
@@ -317,7 +315,7 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    ATTENZIONE: qui NIENTE overflow (diverso da visible), filter, clip-path,
    opacity sotto 1 o contain: appiattirebbero il 3D.
    Ordine dei livelli (z-index), dal fondo: interno 1, falda aperta 2,
-   lettera 3, tasca 4, falda chiusa 5. */
+   tasca 4, falda chiusa 5. */
 .busta-scena {
   position: absolute;
   inset: 0;
@@ -343,7 +341,8 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    ne ammorbidirebbe due volte l'ultimo pixel (una riga più scura sui lati).
    Fuori dall'immagine non c'è nulla da disegnare, quindi non cambia altro. */
 
-/* INTERNO: il retro della busta, visibile solo quando la falda è aperta */
+/* INTERNO: il retro della busta, visibile solo quando la falda è aperta.
+   Lo zoom finisce dentro la sua zona scura, che alla fine riempie lo schermo. */
 .busta__interno {
   position: absolute;
   inset: 0;
@@ -356,7 +355,7 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   );
 }
 
-/* TASCA: tutto tranne il triangolo della falda. Copre la parte bassa della lettera.
+/* TASCA: tutto tranne il triangolo della falda.
    I punti del poligono, in ordine: spalla sinistra, punta, spalla destra,
    poi giù fino agli angoli in basso.
    Il bordo in alto sale di --sovrapposizione: resta nascosto sotto la falda. */
@@ -377,18 +376,14 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    il ritaglio sta sui figli). Ruota attorno al bordo superiore (la cerniera).
    preserve-3d: i figli (fronte, retro, sigillo) restano nello spazio 3D,
    così quando la falda si gira si vede il retro.
-   TRANSIZIONI di base = quelle usate per CHIUDERE (debug "Chiudi"): prima scende
-   la lettera, poi si chiude la falda, infine riappare il sigillo. */
+   La rotazione la anima js/busta.js (GSAP): a metà rotazione porta
+   lo z-index da 5 a 2, quando la falda è "di taglio" e non si vede il cambio. */
 .busta__falda {
   position: absolute;
   inset: 0;
   z-index: 5;                    /* chiusa: sopra a tutto */
   transform-origin: top center;
   transform-style: preserve-3d;
-  transform: rotateX(0deg);
-  transition:
-    transform var(--t-falda) ease-in-out var(--t-lettera),
-    z-index 0s linear calc(var(--t-lettera) + var(--t-falda-meta));
 }
 
 /* Regole comuni ai tre figli della falda: sovrapposti, e invisibili
@@ -445,98 +440,12 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    ellipse(raggio-orizzontale raggio-verticale at centro): i due raggi sono
    la STESSA misura in pixel, scritta in % della larghezza e dell'altezza,
    quindi sullo schermo il risultato è un cerchio.
-   Transizione di base (chiusura): riappare quando la falda è di nuovo chiusa. */
+   Lo fa svanire js/busta.js (GSAP) all'inizio dell'apertura. */
 .busta__sigillo {
   clip-path: ellipse(
     var(--sigillo-raggio-x) var(--sigillo-raggio-y)
     at var(--sigillo-x-pct) var(--sigillo-y-pct)
   );
-  transition: opacity var(--t-sigillo) linear calc(var(--t-lettera) + var(--t-falda));
-}
-
-/* LETTERA: un foglio avorio dentro la busta. A busta chiusa è tutta
-   nascosta (sopra c'è la falda, davanti la tasca).
-   Transizione di base (chiusura): scende subito. */
-.busta__lettera {
-  position: absolute;
-  z-index: 3;
-  left: calc((100% - var(--lettera-larghezza)) / 2);   /* centrata */
-  bottom: var(--lettera-basso);
-  width: var(--lettera-larghezza);
-  height: var(--lettera-altezza);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* Dimensioni in proporzione alla busta (calc con --busta-larghezza) */
-  padding-top: calc(var(--busta-larghezza) * 0.06);
-  gap: calc(var(--busta-larghezza) * 0.018);
-  border-radius: 0.6%;
-  /* Avorio: il bianco del tema con un tocco dell'oro */
-  background-color: color-mix(in srgb, var(--bianco) 90%, var(--oro));
-  box-shadow: 0 0 calc(var(--busta-larghezza) * 0.02) rgba(0, 0, 0, 0.35);
-  color: var(--blu-notte);
-  text-align: center;
-  transform: translateY(0);
-  transition: transform var(--t-lettera) ease-in 0s;
-}
-
-/* Il filo d'oro in cima alla lettera */
-.lettera__filo {
-  display: block;
-  width: 30%;
-  height: 1px;
-  background-color: var(--oro);
-}
-
-.lettera__nomi {
-  font-family: var(--font-titoli);
-  font-weight: 500;
-  font-size: calc(var(--busta-larghezza) * 0.075);   /* 760px -> 57px; 295px -> 22px */
-  line-height: 1.1;
-}
-
-.lettera__data {
-  font-family: var(--font-testo);
-  font-weight: 300;
-  font-size: calc(var(--busta-larghezza) * 0.034);   /* 760px -> 26px; 295px -> 10px */
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--blu-profondo);
-}
-
-/* --- STATO APERTO: .is-aperta sulla scena (la aggiunge js/busta.js) ---
-   Le transizioni scritte qui sono quelle usate per APRIRE. */
-
-/* La falda gira di 180 gradi: la punta passa verso chi guarda e finisce
-   distesa sopra la busta, mostrando il retro.
-   z-index: passa da 5 (sopra la lettera) a 2 (sotto la lettera) a METÀ
-   rotazione, quando la falda è di taglio: durata 0s, ritardo = metà rotazione. */
-.busta-scena.is-aperta .busta__falda {
-  z-index: 2;
-  transform: rotateX(180deg);
-  transition:
-    transform var(--t-falda) ease-in-out 0s,
-    z-index 0s linear var(--t-falda-meta);
-}
-
-/* Il sigillo svanisce subito */
-.busta-scena.is-aperta .busta__sigillo {
-  opacity: 0;
-  transition: opacity var(--t-sigillo) linear 0s;
-}
-
-/* La lettera sale fuori dalla tasca, quando la falda è quasi aperta */
-.busta-scena.is-aperta .busta__lettera {
-  transform: translateY(var(--lettera-salita));
-  transition: transform var(--t-lettera) ease-out var(--t-lettera-ritardo);
-}
-
-/* will-change avvisa il browser che questi elementi stanno per muoversi:
-   lo usiamo SOLO durante il movimento (classe messa e tolta da js/busta.js),
-   perché tenerlo sempre acceso consuma memoria. */
-.busta-scena.is-in-movimento .busta__falda,
-.busta-scena.is-in-movimento .busta__lettera {
-  will-change: transform;
 }
 
 /* Il pulsante trasparente sopra il sigillo: rotondo, almeno 44px */
@@ -562,8 +471,13 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   outline-offset: 4px;
 }
 
-/* Pulsante "Salta": discreto, ma comodo da toccare */
+/* Pulsante "Salta": discreto, ma comodo da toccare.
+   position + z-index: resta SOPRA la busta anche durante lo zoom
+   (un elemento con transform verrebbe disegnato sopra di lui),
+   così si può premere in qualunque momento. */
 .busta-salta {
+  position: relative;
+  z-index: 1;
   min-height: 2.75rem;           /* 44px */
   min-width: 2.75rem;
   padding: 0.5rem 1.25rem;
@@ -592,27 +506,23 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   cursor: default;
 }
 
-/* Pulsante provvisorio "Entra nel sito" (compare a lettera uscita).
-   Usa anche la classe .pulsante (bordo oro a pillola, almeno 44px):
-   qui si adatta solo a un <button>. */
-.busta-entra {
-  margin-top: 0;
-  background: transparent;
-  font-family: var(--font-testo);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-/* DA RIMUOVERE nel 3e: pulsanti di prova "Apri" / "Chiudi" (?debug-busta) */
+/* DA RIMUOVERE nel 3e: pannello di prova (?debug-busta) con "Apri",
+   "Chiudi" e la velocità. Sta FUORI dalla busta e sopra a tutto
+   (z-index 20 > 10 della busta), così resta usabile anche quando
+   la busta è sparita. */
 .busta-debug {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
+  z-index: 20;
+  visibility: visible !important;   /* la regola che nasconde il sito non vale per lui */
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.busta-debug button {
+.busta-debug button,
+.busta-debug select {
   min-height: 2.75rem;
   padding: 0.25rem 1rem;
   border: 1px dashed var(--oro);
@@ -622,9 +532,9 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   cursor: pointer;
 }
 
-/* La copertina riceve il focus quando la busta si chiude: non è un
-   comando, quindi non serve il contorno. */
-#copertina:focus,
+/* Il titolo e il dialogo ricevono il focus da JavaScript: non sono
+   comandi, quindi non serve il contorno. */
+#titolo-principale:focus,
 #busta:focus {
   outline: none;
 }
@@ -1293,11 +1203,6 @@ footer {
     transition: none;
   }
 
-  /* Busta: nessun movimento (js/busta.js con "riduci animazioni" entra
-     subito nel sito; questo vale anche per i pulsanti di prova) */
-  .busta__falda,
-  .busta__sigillo,
-  .busta__lettera {
-    transition: none !important;
-  }
+  /* Busta: con "riduci animazioni" js/busta.js non fa zoom né 3D,
+     solo una dissolvenza di 0.2 s verso il sito. */
 }

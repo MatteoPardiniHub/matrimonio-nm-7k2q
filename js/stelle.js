@@ -1,3 +1,4 @@
+
 // ==========================================================
 // stelle.js: il cielo stellato animato, disegnato su un <canvas>.
 //

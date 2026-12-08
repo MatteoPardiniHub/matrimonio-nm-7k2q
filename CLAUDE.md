@@ -17,7 +17,10 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 - HTML5, CSS3, JavaScript vanilla. NIENTE framework, NIENTE build tool, NIENTE npm.
 - Nessuna libreria esterna senza mia approvazione.
 - Si lavora sul ramo ui-animata; main è il sito pubblicato. Nessuna libreria esterna,
-  tranne GSAP (core) quando servirà, scaricato in vendor/ con versione fissata e mai da CDN.
+  tranne GSAP.
+- GSAP: solo il core, in vendor/gsap.min.js, a versione fissa 3.15.1 (scaricata dal
+  pacchetto npm ufficiale, impronta SHA-512 verificata). Mai da CDN, niente plugin.
+  Si carica con defer PRIMA di js/busta.js. Per aggiornarlo: chiedere prima.
 - Font in auto-hosting: file woff2 (sottoinsieme latino) nella cartella fonts/,
   dichiarati con @font-face in css/style.css. Cormorant Garamond 400/500 per i titoli
   (+ 400 corsivo per le descrizioni del programma), Montserrat 300/400 per i testi.
@@ -27,7 +30,8 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 
 ## Struttura file
 index.html, css/style.css, js/main.js (conto alla rovescia), js/stelle.js (cielo stellato
-su canvas, strato leggero sopra l'immagine di sfondo), js/busta.js (busta d'apertura), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
+su canvas, strato leggero sopra l'immagine di sfondo), js/busta.js (busta d'apertura),
+vendor/gsap.min.js (GSAP 3.15.1 core), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
 strumenti/ (pagine di servizio come og-image.html: non fanno parte del sito),
 CLAUDE.md, .gitignore
 
@@ -92,6 +96,35 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 - Codice commentato in italiano, semplice e leggibile da un principiante.
 - Niente codice "furbo": meglio 10 righe chiare di 3 criptiche.
 
+## Busta d'apertura (Step 10, passo 3)
+- File coinvolti: index.html (overlay #busta e salvagente in linea nella <head>),
+  css/style.css (sezione 5b), js/busta.js, vendor/gsap.min.js (3.15.1).
+- Struttura: #busta (overlay, dialog) > .busta-cornice (misura) > .busta-zoom
+  (UNICO elemento che fa lo zoom) > ombra, .busta-scena (perspective) con interno,
+  falda (fronte, retro, sigillo) e tasca; pulsante trasparente sul sigillo; "Salta".
+- Sequenza al clic sul sigillo: UNA timeline GSAP di 1 s (costante DURATA_TOTALE in
+  cima a js/busta.js). Le fasi sono FRAZIONI della durata, nell'oggetto FASI:
+  1. sigillo svanisce (0-15%); 2. falda si apre in 3D (0-40%, z-index 5 -> 2 a metà);
+  3. zoom di .busta-zoom verso il centro della zona scura dell'interno (15-85%,
+  ease power2.in; scala calcolata in JS dalle misure reali, niente numero fisso);
+  4. la busta svanisce e il sito appare con scale 1.06 -> 1 (60-100%);
+  5. il cielo (.sfondo) passa da scala 1 a 1.08 (0-100%) e resta a 1.08.
+  A fine sequenza la busta viene rimossa dal DOM e il focus va sull'h1
+  (#titolo-principale, tabindex="-1").
+- Trappole 3D: sulla scena con perspective, sulla falda (preserve-3d) e su chi ha
+  figli 3D NIENTE transform, filter, opacity < 1, overflow, clip-path o contain
+  (appiattiscono il 3D); il ritaglio si applica ai figli. Lo zoom va solo su
+  .busta-zoom. Animare solo transform e opacity; will-change solo durante la sequenza.
+- "Salta" ed Esc: funzionano sempre, fermano la timeline e portano subito allo stato
+  finale. prefers-reduced-motion: niente zoom né 3D, solo dissolvenza di 0.2 s.
+  Senza GSAP (window.gsap assente): si entra subito nel sito, senza animazione.
+  Salvagente invariato: classe con-busta aggiunta in linea nella <head>; se dopo 4 s
+  window.__bustaPronta non è true, la classe viene tolta e il sito appare.
+- ?debug-busta: pannello di prova con Apri, Chiudi (riporta tutto all'inizio) e
+  velocità x1 / x0.25 / x0.1. Provvisorio: va rimosso nel 3e.
+- ELIMINATI nel 3c: la lettera ("Nadia & Matteo" e data) e il pulsante
+  "Entra nel sito" del 3b, con le loro transizioni CSS.
+
 ## Privacy e sicurezza (obbligatorio)
 - Mai nel repository: dati personali degli invitati, IBAN, numeri di telefono privati,
   chiavi API, password. Il sito è pubblico.
@@ -118,10 +151,10 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   stelle cadenti ogni 3-8 s, a volte in coppia, max 2) e passo 2c (sfondo a immagine
   con <picture>, versione verticale e orizzontale, velo per la leggibilità; canvas
   alleggerito con toni caldi). Via Lattea (2b) rimossa: le nebulose sono nell'immagine.
-- In verifica (ramo ui-animata): Step 10, passo 3, sottopasso 3a (busta chiusa e
-  statica: tasca, falda e sigillo ritagliati con clip-path dalla stessa immagine,
-  salvagente inline di 4 s, pulsanti "Apri l'invito" e "Salta", tasto Esc).
-  Sottopassi 3b-3e (animazioni) da fare.
+- Step 10, passo 3 (busta, ramo ui-animata): fatti 3a (busta chiusa e statica),
+  3b (scena 3D della falda), 3c (sequenza GSAP: apertura + zoom + ingresso nel sito).
+  Da fare: 3d (rifinitura dello zoom), 3e (Salta, memoria della prima visita,
+  rimozione di ?debug-busta, test su Safari).
 - Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

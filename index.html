@@ -77,7 +77,12 @@
   <!-- Cielo stellato animato (disegna nel <canvas id="cielo">) -->
   <script src="js/stelle.js" defer></script>
 
-  <!-- Busta d'apertura: pulsanti "Apri l'invito", "Salta" e tasto Esc -->
+  <!-- GSAP 3.15.1 (solo il "core"), copia locale in vendor/: mai da CDN.
+       Deve stare PRIMA di js/busta.js, che lo usa. Se non si carica,
+       js/busta.js entra nel sito senza animazione. -->
+  <script src="vendor/gsap.min.js" defer></script>
+
+  <!-- Busta d'apertura: sigillo (apertura + zoom), "Salta" e tasto Esc -->
   <script src="js/busta.js" defer></script>
 </head>
 
@@ -115,52 +120,45 @@
 
     <!-- Cornice: misura e proporzioni della busta -->
     <div class="busta-cornice">
-      <!-- Ombra morbida sotto la busta (elemento separato: niente filter sulla busta) -->
-      <div class="busta-ombra" aria-hidden="true"></div>
+      <!-- ZOOM: questo involucro si ingrandisce (scale) durante l'apertura.
+           Lo zoom sta QUI e non sulla scena 3D: un transform sulla scena
+           (o su chi ha figli in 3D) appiattirebbe la falda. -->
+      <div class="busta-zoom" id="busta-zoom">
+        <!-- Ombra morbida sotto la busta (elemento separato: niente filter sulla busta) -->
+        <div class="busta-ombra" aria-hidden="true"></div>
 
-      <!-- SCENA 3D (con la prospettiva). I pezzi di immagine sono ritagliati
-           dalla STESSA immagine (vedi css/style.css). js/busta.js aggiunge
-           la classe "is-aperta" per aprirla. -->
-      <div class="busta-scena" id="busta-scena" aria-hidden="true">
-        <!-- Interno: il retro della busta, si vede a falda aperta -->
-        <div class="busta__interno"></div>
+        <!-- SCENA 3D (con la prospettiva). I pezzi di immagine sono ritagliati
+             dalla STESSA immagine (vedi css/style.css). L'apertura la anima
+             js/busta.js con GSAP. -->
+        <div class="busta-scena" id="busta-scena" aria-hidden="true">
+          <!-- Interno: il retro della busta, la zona scura verso cui si fa lo zoom -->
+          <div class="busta__interno" id="busta-interno"></div>
 
-        <!-- Falda: contenitore che ruota attorno al bordo superiore -->
-        <div class="busta__falda">
-          <!-- 1) Fronte: il triangolo dell'immagine -->
-          <img class="busta__pezzo busta__falda-fronte" src="img/busta.webp" alt="" draggable="false">
-          <!-- 2) Retro: la fodera interna (solo CSS, nessuna immagine) -->
-          <div class="busta__falda-retro"></div>
-          <!-- 3) Sigillo: gira con la falda e svanisce -->
-          <img class="busta__pezzo busta__sigillo" src="img/busta.webp" alt="" draggable="false">
+          <!-- Falda: contenitore che ruota attorno al bordo superiore -->
+          <div class="busta__falda" id="busta-falda">
+            <!-- 1) Fronte: il triangolo dell'immagine -->
+            <img class="busta__pezzo busta__falda-fronte" src="img/busta.webp" alt="" draggable="false">
+            <!-- 2) Retro: la fodera interna (solo CSS, nessuna immagine) -->
+            <div class="busta__falda-retro"></div>
+            <!-- 3) Sigillo: gira con la falda e svanisce -->
+            <img class="busta__pezzo busta__sigillo" id="busta-sigillo" src="img/busta.webp" alt="" draggable="false">
+          </div>
+
+          <!-- Tasca: tutto tranne il triangolo della falda -->
+          <img class="busta__pezzo busta__tasca" src="img/busta.webp" alt="" draggable="false" width="1170" height="785" fetchpriority="high">
         </div>
 
-        <!-- Lettera: esce dalla tasca quando la busta si apre -->
-        <div class="busta__lettera">
-          <span class="lettera__filo"></span>
-          <p class="lettera__nomi">Nadia <span class="e-oro">&amp;</span> Matteo</p>
-          <p class="lettera__data">11 settembre 2027</p>
-        </div>
-
-        <!-- Tasca: tutto tranne il triangolo della falda, davanti alla lettera -->
-        <img class="busta__pezzo busta__tasca" src="img/busta.webp" alt="" draggable="false" width="1170" height="785" fetchpriority="high">
+        <!-- Pulsante vero, trasparente, sopra il sigillo (fuori dalla scena 3D) -->
+        <button type="button" class="busta__apri" id="busta-apri" aria-label="Apri l'invito"></button>
       </div>
-
-      <!-- Pulsante vero, trasparente, sopra il sigillo (fuori dalla scena 3D) -->
-      <button type="button" class="busta__apri" id="busta-apri" aria-label="Apri l'invito"></button>
     </div>
-
-    <!-- Provvisorio: compare quando la lettera è uscita -->
-    <button type="button" class="pulsante busta-entra" id="busta-entra" hidden>Entra nel sito</button>
 
     <!-- Per chi vuole entrare subito -->
     <button type="button" class="busta-salta" id="busta-salta">Salta</button>
   </div>
 
   <!-- ===== 1. COPERTINA ===== -->
-  <!-- tabindex="-1": la copertina può ricevere il focus da JavaScript (quando
-       la busta si chiude) ma non entra nel giro del tasto Tab. -->
-  <header id="copertina" tabindex="-1">
+  <header id="copertina">
     <!-- Stella decorativa disegnata in SVG (grafica fatta di forme).
          aria-hidden="true": i lettori di schermo la saltano, perché è solo decorazione.
          fill="currentColor": prende il colore dal CSS (proprietà "color"). -->
@@ -171,8 +169,10 @@
     <p class="sottotitolo">Ci sposiamo</p>
 
     <!-- L'unico h1 della pagina: il titolo principale.
-         Lo <span> serve solo a "agganciare" la & per colorarla d'oro nel CSS. -->
-    <h1>Nadia <span class="e-oro">&amp;</span> Matteo</h1>
+         Lo <span> serve solo a "agganciare" la & per colorarla d'oro nel CSS.
+         tabindex="-1": riceve il focus da JavaScript quando la busta si apre
+         (così lo screen reader parte da qui), ma non entra nel giro del tasto Tab. -->
+    <h1 id="titolo-principale" tabindex="-1">Nadia <span class="e-oro">&amp;</span> Matteo</h1>
 
     <p class="data">Sabato 11 settembre 2027</p>
     <!-- &nbsp; = spazio "non divisibile": "Salvirola (CR)" non viene mai spezzato su due righe -->
