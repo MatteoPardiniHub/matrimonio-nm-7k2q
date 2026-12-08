@@ -47,12 +47,19 @@
   <!-- Collega lo script JavaScript. "defer" = eseguilo dopo aver letto tutto l'HTML -->
   <script src="js/main.js" defer></script>
 
+  <!-- Via Lattea statica (disegna nel <canvas id="via-lattea">) -->
+  <script src="js/via-lattea.js" defer></script>
+
   <!-- Cielo stellato animato (disegna nel <canvas id="cielo">) -->
   <script src="js/stelle.js" defer></script>
 </head>
 
 <body>
   <!-- Il <body> contiene tutto ciò che si vede nella pagina -->
+
+  <!-- Tela su cui js/via-lattea.js disegna la Via Lattea. Sta dietro alle stelle.
+       aria-hidden: è solo decorazione, gli screen reader la saltano. -->
+  <canvas id="via-lattea" aria-hidden="true"></canvas>
 
   <!-- Tela su cui js/stelle.js disegna il cielo. Sta dietro ai contenuti.
        aria-hidden: è solo decorazione, gli screen reader la saltano. -->

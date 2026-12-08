@@ -59,8 +59,12 @@ const COLORI_STELLE = [
 
 // Stelle cadenti (tempi in secondi).
 const CADENTE_ATTESA_INIZIALE = 3;    // mai prima di 3 secondi
-const CADENTE_INTERVALLO_MIN = 7;     // tra una stella cadente e l'altra:
-const CADENTE_INTERVALLO_MAX = 16;    // un tempo casuale tra 7 e 16 secondi
+const INTERVALLO_CADENTI_MIN = 3;     // tra la partenza di una stella cadente e la successiva:
+const INTERVALLO_CADENTI_MAX = 8;     // un tempo casuale tra 3 e 8 secondi
+const PROBABILITA_COPPIA = 0.15;      // 15% delle volte ne parte una seconda subito dopo...
+const COPPIA_RITARDO_MIN = 0.5;       // ...dopo un tempo casuale
+const COPPIA_RITARDO_MAX = 1;         //    tra 0.5 e 1 secondo
+const MAX_CADENTI = 2;                // mai più di 2 stelle cadenti nello stesso momento
 const CADENTE_DURATA = 1.0;           // quanto dura
 const CADENTE_VELOCITA = 450;         // pixel al secondo
 const CADENTE_LUNGHEZZA_SCIA = 110;   // pixel
@@ -130,11 +134,13 @@ function avviaCieloStellato() {
   let ultimoIstante = null;   // istante del fotogramma precedente
   let tempo = 0;              // secondi di animazione trascorsi (si ferma se la scheda è nascosta)
 
-  let stellaCadente = null;   // la stella cadente in corso, oppure null
+  let stelleCadenti = [];     // le stelle cadenti in volo (al massimo MAX_CADENTI)
   let prossimaCadente = Math.max(
     CADENTE_ATTESA_INIZIALE,
-    numeroCasuale(CADENTE_INTERVALLO_MIN, CADENTE_INTERVALLO_MAX)
+    numeroCasuale(INTERVALLO_CADENTI_MIN, INTERVALLO_CADENTI_MAX)
   );
+  let prossimaCoppia = null;  // quando parte la "compagna" di una coppia, oppure null
+  let primaDellaCoppia = null; // la stella cadente a cui la compagna deve essere diversa
 
   // Per il degrado automatico
   let sommaIntervalli = 0;
@@ -227,33 +233,82 @@ function avviaCieloStellato() {
 
 
   // --- 4. Stelle cadenti ---
-  function creaStellaCadente() {
-    const versoDestra = Math.random() < 0.5;
-    const angolo = numeroCasuale(20, 40) * Math.PI / 180;   // inclinazione verso il basso
+
+  // Crea una stella cadente. "x" (da 0 a 1), "gradi" e "versoDestra"
+  // descrivono il punto di partenza, l'inclinazione e il verso.
+  function costruisciStellaCadente(x, gradi, versoDestra) {
+    const angolo = gradi * Math.PI / 180;                   // da gradi a radianti
     return {
-      x: numeroCasuale(0.15, 0.85) * larghezza,
+      x: x * larghezza,
       y: numeroCasuale(0.05, 0.45) * altezza,               // parte nella metà alta
+      gradi: gradi,                                         // lo conservo per la coppia
+      versoDestra: versoDestra,
       dx: Math.cos(angolo) * (versoDestra ? 1 : -1),        // direzione orizzontale
       dy: Math.sin(angolo),                                 // direzione verticale (giù)
       eta: 0                                                // da quanti secondi è in volo
     };
   }
 
-  function aggiornaStellaCadente(dt) {
-    if (stellaCadente === null && tempo >= prossimaCadente) {
-      stellaCadente = creaStellaCadente();
+  // Una stella cadente qualsiasi: punto, angolo e verso casuali.
+  function creaStellaCadente() {
+    return costruisciStellaCadente(
+      numeroCasuale(0.15, 0.85),
+      numeroCasuale(20, 40),                                // inclinazione verso il basso
+      Math.random() < 0.5
+    );
+  }
+
+  // La "compagna" di una coppia: stesso verso (come uno sciame),
+  // ma parte nell'altra metà dello schermo e con un angolo diverso.
+  function creaCompagna(prima) {
+    const posizionePrima = prima.x / larghezza;             // da pixel a 0..1
+    let x;
+    if (posizionePrima < 0.5) {
+      x = numeroCasuale(0.5, 0.85);                         // la prima era a sinistra: io a destra
+    } else {
+      x = numeroCasuale(0.15, 0.5);                         // la prima era a destra: io a sinistra
     }
-    if (stellaCadente !== null) {
-      stellaCadente.eta = stellaCadente.eta + dt;
-      if (stellaCadente.eta >= CADENTE_DURATA) {
-        stellaCadente = null;
-        prossimaCadente = tempo + numeroCasuale(CADENTE_INTERVALLO_MIN, CADENTE_INTERVALLO_MAX);
+    let gradi;
+    if (prima.gradi < 30) {
+      gradi = numeroCasuale(32, 40);                        // la prima era poco inclinata: io di più
+    } else {
+      gradi = numeroCasuale(20, 28);                        // la prima era molto inclinata: io di meno
+    }
+    return costruisciStellaCadente(x, gradi, prima.versoDestra);
+  }
+
+  function aggiornaStelleCadenti(dt) {
+    // Una nuova stella cadente, se è l'ora e c'è posto
+    if (tempo >= prossimaCadente && stelleCadenti.length < MAX_CADENTI) {
+      const nuova = creaStellaCadente();
+      stelleCadenti.push(nuova);
+      // L'intervallo si conta dalla partenza di questa stella
+      prossimaCadente = tempo + numeroCasuale(INTERVALLO_CADENTI_MIN, INTERVALLO_CADENTI_MAX);
+      // Ogni tanto prenoto una compagna (se non ce n'è già una in attesa)
+      if (prossimaCoppia === null && Math.random() < PROBABILITA_COPPIA) {
+        prossimaCoppia = tempo + numeroCasuale(COPPIA_RITARDO_MIN, COPPIA_RITARDO_MAX);
+        primaDellaCoppia = nuova;
+      }
+    }
+
+    // La compagna prenotata, se è l'ora e c'è posto
+    if (prossimaCoppia !== null && tempo >= prossimaCoppia && stelleCadenti.length < MAX_CADENTI) {
+      stelleCadenti.push(creaCompagna(primaDellaCoppia));
+      prossimaCoppia = null;
+      primaDellaCoppia = null;
+    }
+
+    // Faccio avanzare quelle in volo e tolgo quelle finite.
+    // Scorro la lista al contrario: così togliere un elemento non salta il successivo.
+    for (let i = stelleCadenti.length - 1; i >= 0; i--) {
+      stelleCadenti[i].eta = stelleCadenti[i].eta + dt;
+      if (stelleCadenti[i].eta >= CADENTE_DURATA) {
+        stelleCadenti.splice(i, 1);                         // la tolgo dalla lista
       }
     }
   }
 
-  function disegnaStellaCadente() {
-    const c = stellaCadente;
+  function disegnaStellaCadente(c) {
     const avanzamento = c.eta / CADENTE_DURATA;              // da 0 a 1
     const testaX = c.x + c.dx * CADENTE_VELOCITA * c.eta;
     const testaY = c.y + c.dy * CADENTE_VELOCITA * c.eta;
@@ -318,8 +373,10 @@ function avviaCieloStellato() {
     }
     ctx.globalAlpha = 1;
 
-    if (animato && stellaCadente !== null) {
-      disegnaStellaCadente();
+    if (animato) {
+      for (let i = 0; i < stelleCadenti.length; i++) {
+        disegnaStellaCadente(stelleCadenti[i]);
+      }
     }
   }
 
@@ -360,7 +417,7 @@ function avviaCieloStellato() {
         dt = DELTA_MAX;
       }
       tempo = tempo + dt;
-      aggiornaStellaCadente(dt);
+      aggiornaStelleCadenti(dt);
     }
     ultimoIstante = istante;
 
@@ -386,7 +443,9 @@ function avviaCieloStellato() {
   }
 
   function disegnaStatico() {
-    stellaCadente = null;
+    stelleCadenti = [];         // da fermo nessuna stella cadente
+    prossimaCoppia = null;      // e nessuna compagna in attesa
+    primaDellaCoppia = null;
     disegnaCielo(false);
   }
 

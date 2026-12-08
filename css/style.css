@@ -123,9 +123,11 @@ body {
 
 /* ----------------------------------------------------------
    5. CIELO STELLATO
-   Due strati, uno sopra l'altro, entrambi DIETRO ai contenuti:
-   - body::before (z-index -2): la sfumatura blu, sempre visibile,
+   Tre strati, uno sopra l'altro, tutti DIETRO ai contenuti:
+   - body::before (z-index -3): la sfumatura blu, sempre visibile,
      anche se JavaScript non parte;
+   - #via-lattea (z-index -2): il <canvas> dove js/via-lattea.js
+     disegna una volta la fascia della Via Lattea (statica);
    - #cielo (z-index -1): il <canvas> dove js/stelle.js disegna
      stelle, scintillio e stelle cadenti.
    Gli z-index negativi li mettono sotto al testo, che resta
@@ -137,19 +139,30 @@ body::before {
   content: "";
   position: fixed;        /* resta fermo mentre la pagina scorre */
   inset: 0;               /* occupa tutto lo schermo */
-  z-index: -2;            /* il più in fondo di tutti */
+  z-index: -3;            /* il più in fondo di tutti */
   background-image: linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
 }
 
-/* La tela delle stelle */
+/* Le due tele (Via Lattea e stelle): stesse regole di base.
+   La virgola tra i due selettori = "vale per entrambi". */
+#via-lattea,
 #cielo {
   position: fixed;
   inset: 0;
-  z-index: -1;            /* sopra la sfumatura, sotto i contenuti */
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;   /* i tocchi e i clic "passano attraverso" */
+}
+
+/* La Via Lattea: sopra la sfumatura, sotto le stelle */
+#via-lattea {
+  z-index: -2;
+}
+
+/* Le stelle: sopra la Via Lattea, sotto i contenuti */
+#cielo {
+  z-index: -1;
 }
 
 
