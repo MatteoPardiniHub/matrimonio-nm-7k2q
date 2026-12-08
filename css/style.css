@@ -236,6 +236,30 @@ body {
   --sigillo-raggio-x: calc(var(--sigillo-raggio) / var(--img-larghezza) * 100%);  /* in % della larghezza */
   --sigillo-raggio-y: calc(var(--sigillo-raggio) / var(--img-altezza) * 100%);   /* in % dell'altezza */
 
+  /* Le stesse altezze "specchiate" (100% meno il valore), per il RETRO della
+     falda: è ruotato di 180 gradi su X, quindi il suo poligono va scritto
+     capovolto per tornare a combaciare con il fronte. */
+  --spalla-sx-retro: calc(100% - var(--spalla-sx));
+  --spalla-dx-retro: calc(100% - var(--spalla-dx));
+  --punta-y-retro: calc(100% - var(--punta-y-pct));
+
+  /* --- SCENA 3D --- */
+  --busta-prospettiva: 1400px;   /* distanza dell'occhio: più piccola = 3D più marcato */
+
+  /* --- LETTERA (misure in % della busta) --- */
+  --lettera-larghezza: 84%;
+  --lettera-altezza: 84%;
+  --lettera-basso: 2%;           /* distanza dal fondo della busta, a busta chiusa */
+  --lettera-salita: -55%;        /* quanto sale aprendo (in % della sua altezza; negativo = in su) */
+
+  /* --- TEMPI DELLE TRANSIZIONI ---
+     provvisori: nel 3c li sostituisce una timeline GSAP */
+  --t-falda: 0.9s;               /* rotazione della falda */
+  --t-falda-meta: calc(var(--t-falda) / 2);   /* metà rotazione: la falda passa sotto la lettera */
+  --t-sigillo: 0.25s;            /* il sigillo svanisce */
+  --t-lettera: 0.8s;             /* la lettera sale */
+  --t-lettera-ritardo: 0.7s;     /* la lettera parte quando la falda è quasi aperta */
+
   /* --- Il contenitore a tutta pagina --- */
   display: none;             /* nascosta di base: senza JavaScript non compare mai */
   position: fixed;
@@ -268,16 +292,16 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   visibility: hidden;
 }
 
-/* La "scena": il riquadro della busta, con le proporzioni dell'immagine */
-.busta-scena {
+/* La "cornice": il riquadro della busta, con le proporzioni dell'immagine.
+   Contiene l'ombra, la scena 3D e il pulsante del sigillo. */
+.busta-cornice {
   position: relative;
   width: var(--busta-larghezza);
   aspect-ratio: var(--img-larghezza) / var(--img-altezza);   /* 1170 / 785 */
 }
 
 /* Ombra: un'ellisse scura e sfumata appena sotto la busta.
-   È un elemento a sé: NIENTE filter né drop-shadow sulla busta,
-   perché nel passo 3b la busta diventerà 3D. */
+   È un elemento a sé: NIENTE filter né drop-shadow sulla busta (romperebbero il 3D). */
 .busta-ombra {
   position: absolute;
   left: 6%;
@@ -288,14 +312,20 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   pointer-events: none;
 }
 
-/* Il contenitore dei pezzi (nel passo 3b diventerà lo spazio 3D) */
-.busta {
+/* LA SCENA 3D. perspective = "da quanto lontano guarda l'occhio": dà
+   profondità alle rotazioni dei figli (la falda).
+   ATTENZIONE: qui NIENTE overflow (diverso da visible), filter, clip-path,
+   opacity sotto 1 o contain: appiattirebbero il 3D.
+   Ordine dei livelli (z-index), dal fondo: interno 1, falda aperta 2,
+   lettera 3, tasca 4, falda chiusa 5. */
+.busta-scena {
   position: absolute;
   inset: 0;
+  perspective: var(--busta-prospettiva);
 }
 
-/* Regole comuni ai tre pezzi: ognuno è l'immagine intera, grande quanto
-   la busta. Il clip-path decide quale parte se ne vede. */
+/* Regole comuni ai pezzi di immagine: ognuno è l'immagine intera, grande
+   quanto la busta. Il clip-path decide quale parte se ne vede. */
 .busta__pezzo {
   position: absolute;
   inset: 0;
@@ -313,12 +343,25 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    ne ammorbidirebbe due volte l'ultimo pixel (una riga più scura sui lati).
    Fuori dall'immagine non c'è nulla da disegnare, quindi non cambia altro. */
 
-/* 1) TASCA: tutto tranne il triangolo della falda.
+/* INTERNO: il retro della busta, visibile solo quando la falda è aperta */
+.busta__interno {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 1%;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--blu-notte) 60%, black),   /* in alto più scuro (in ombra) */
+    color-mix(in srgb, var(--blu-notte) 85%, black)
+  );
+}
+
+/* TASCA: tutto tranne il triangolo della falda. Copre la parte bassa della lettera.
    I punti del poligono, in ordine: spalla sinistra, punta, spalla destra,
    poi giù fino agli angoli in basso.
    Il bordo in alto sale di --sovrapposizione: resta nascosto sotto la falda. */
 .busta__tasca {
-  z-index: 1;
+  z-index: 4;
   clip-path: polygon(
     -1% var(--spalla-sx-tasca),
     0 var(--spalla-sx-tasca),
@@ -330,13 +373,38 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   );
 }
 
-/* 2) FALDA: il triangolo in alto, sopra la tasca.
-   I punti: angoli in alto, spalla destra, punta, spalla sinistra.
-   transform-origin: in alto al centro, cioè la "cerniera" attorno a cui
-   ruoterà nel passo 3b. */
+/* FALDA: contenitore "pulito" (NIENTE clip-path, filter, overflow o opacity:
+   il ritaglio sta sui figli). Ruota attorno al bordo superiore (la cerniera).
+   preserve-3d: i figli (fronte, retro, sigillo) restano nello spazio 3D,
+   così quando la falda si gira si vede il retro.
+   TRANSIZIONI di base = quelle usate per CHIUDERE (debug "Chiudi"): prima scende
+   la lettera, poi si chiude la falda, infine riappare il sigillo. */
 .busta__falda {
-  z-index: 2;
+  position: absolute;
+  inset: 0;
+  z-index: 5;                    /* chiusa: sopra a tutto */
   transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  transition:
+    transform var(--t-falda) ease-in-out var(--t-lettera),
+    z-index 0s linear calc(var(--t-lettera) + var(--t-falda-meta));
+}
+
+/* Regole comuni ai tre figli della falda: sovrapposti, e invisibili
+   quando mostrano il "dorso" (backface-visibility: hidden). */
+.busta__falda-fronte,
+.busta__falda-retro,
+.busta__sigillo {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* 1) FRONTE: l'immagine ritagliata come nel 3a.
+   I punti: angoli in alto, spalla destra, punta, spalla sinistra. */
+.busta__falda-fronte {
   clip-path: polygon(
     -1% -1%,
     101% -1%,
@@ -348,22 +416,133 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   );
 }
 
-/* 3) SIGILLO: un cerchio sopra la falda.
+/* 2) RETRO: la fodera interna. Già girata di 180 gradi su X (attorno al
+   suo centro), quindi guarda all'indietro: si vede solo a falda aperta.
+   Il poligono è lo stesso del fronte ma CAPOVOLTO (altezze "-retro"):
+   dopo la rotazione torna a combaciare esattamente con il fronte.
+   Trama: una lieve luce, righe sottilissime e puntini oro molto discreti. */
+.busta__falda-retro {
+  transform: rotateX(180deg);
+  background-color: var(--blu-profondo);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--oro) 45%, transparent) 0.6px, transparent 1.3px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.25));
+  background-size: 17px 17px, auto, auto;
+  clip-path: polygon(
+    -1% 101%,
+    101% 101%,
+    101% var(--spalla-dx-retro),
+    100% var(--spalla-dx-retro),
+    var(--punta-x-pct) var(--punta-y-retro),
+    0 var(--spalla-sx-retro),
+    -1% var(--spalla-sx-retro)
+  );
+}
+
+/* 3) SIGILLO: un cerchio sopra il fronte. È figlio della falda, quindi
+   gira con lei; non è ritagliato dal triangolo (sporge sotto la punta).
    ellipse(raggio-orizzontale raggio-verticale at centro): i due raggi sono
    la STESSA misura in pixel, scritta in % della larghezza e dell'altezza,
-   quindi sullo schermo il risultato è un cerchio. */
+   quindi sullo schermo il risultato è un cerchio.
+   Transizione di base (chiusura): riappare quando la falda è di nuovo chiusa. */
 .busta__sigillo {
-  z-index: 3;
   clip-path: ellipse(
     var(--sigillo-raggio-x) var(--sigillo-raggio-y)
     at var(--sigillo-x-pct) var(--sigillo-y-pct)
   );
+  transition: opacity var(--t-sigillo) linear calc(var(--t-lettera) + var(--t-falda));
+}
+
+/* LETTERA: un foglio avorio dentro la busta. A busta chiusa è tutta
+   nascosta (sopra c'è la falda, davanti la tasca).
+   Transizione di base (chiusura): scende subito. */
+.busta__lettera {
+  position: absolute;
+  z-index: 3;
+  left: calc((100% - var(--lettera-larghezza)) / 2);   /* centrata */
+  bottom: var(--lettera-basso);
+  width: var(--lettera-larghezza);
+  height: var(--lettera-altezza);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Dimensioni in proporzione alla busta (calc con --busta-larghezza) */
+  padding-top: calc(var(--busta-larghezza) * 0.06);
+  gap: calc(var(--busta-larghezza) * 0.018);
+  border-radius: 0.6%;
+  /* Avorio: il bianco del tema con un tocco dell'oro */
+  background-color: color-mix(in srgb, var(--bianco) 90%, var(--oro));
+  box-shadow: 0 0 calc(var(--busta-larghezza) * 0.02) rgba(0, 0, 0, 0.35);
+  color: var(--blu-notte);
+  text-align: center;
+  transform: translateY(0);
+  transition: transform var(--t-lettera) ease-in 0s;
+}
+
+/* Il filo d'oro in cima alla lettera */
+.lettera__filo {
+  display: block;
+  width: 30%;
+  height: 1px;
+  background-color: var(--oro);
+}
+
+.lettera__nomi {
+  font-family: var(--font-titoli);
+  font-weight: 500;
+  font-size: calc(var(--busta-larghezza) * 0.075);   /* 760px -> 57px; 295px -> 22px */
+  line-height: 1.1;
+}
+
+.lettera__data {
+  font-family: var(--font-testo);
+  font-weight: 300;
+  font-size: calc(var(--busta-larghezza) * 0.034);   /* 760px -> 26px; 295px -> 10px */
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blu-profondo);
+}
+
+/* --- STATO APERTO: .is-aperta sulla scena (la aggiunge js/busta.js) ---
+   Le transizioni scritte qui sono quelle usate per APRIRE. */
+
+/* La falda gira di 180 gradi: la punta passa verso chi guarda e finisce
+   distesa sopra la busta, mostrando il retro.
+   z-index: passa da 5 (sopra la lettera) a 2 (sotto la lettera) a METÀ
+   rotazione, quando la falda è di taglio: durata 0s, ritardo = metà rotazione. */
+.busta-scena.is-aperta .busta__falda {
+  z-index: 2;
+  transform: rotateX(180deg);
+  transition:
+    transform var(--t-falda) ease-in-out 0s,
+    z-index 0s linear var(--t-falda-meta);
+}
+
+/* Il sigillo svanisce subito */
+.busta-scena.is-aperta .busta__sigillo {
+  opacity: 0;
+  transition: opacity var(--t-sigillo) linear 0s;
+}
+
+/* La lettera sale fuori dalla tasca, quando la falda è quasi aperta */
+.busta-scena.is-aperta .busta__lettera {
+  transform: translateY(var(--lettera-salita));
+  transition: transform var(--t-lettera) ease-out var(--t-lettera-ritardo);
+}
+
+/* will-change avvisa il browser che questi elementi stanno per muoversi:
+   lo usiamo SOLO durante il movimento (classe messa e tolta da js/busta.js),
+   perché tenerlo sempre acceso consuma memoria. */
+.busta-scena.is-in-movimento .busta__falda,
+.busta-scena.is-in-movimento .busta__lettera {
+  will-change: transform;
 }
 
 /* Il pulsante trasparente sopra il sigillo: rotondo, almeno 44px */
 .busta__apri {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   left: var(--sigillo-x-pct);
   top: var(--sigillo-y-pct);
   width: calc(var(--sigillo-raggio-x) * 2);
@@ -408,9 +587,45 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
   outline-offset: 4px;
 }
 
+/* Dopo l'apertura il sigillo non è più un comando */
+.busta__apri:disabled {
+  cursor: default;
+}
+
+/* Pulsante provvisorio "Entra nel sito" (compare a lettera uscita).
+   Usa anche la classe .pulsante (bordo oro a pillola, almeno 44px):
+   qui si adatta solo a un <button>. */
+.busta-entra {
+  margin-top: 0;
+  background: transparent;
+  font-family: var(--font-testo);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* DA RIMUOVERE nel 3e: pulsanti di prova "Apri" / "Chiudi" (?debug-busta) */
+.busta-debug {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.busta-debug button {
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 1px dashed var(--oro);
+  background: var(--blu-notte);
+  color: var(--bianco);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* La copertina riceve il focus quando la busta si chiude: non è un
    comando, quindi non serve il contorno. */
-#copertina:focus {
+#copertina:focus,
+#busta:focus {
   outline: none;
 }
 
@@ -1076,5 +1291,13 @@ footer {
 
   .pulsante {
     transition: none;
+  }
+
+  /* Busta: nessun movimento (js/busta.js con "riduci animazioni" entra
+     subito nel sito; questo vale anche per i pulsanti di prova) */
+  .busta__falda,
+  .busta__sigillo,
+  .busta__lettera {
+    transition: none !important;
   }
 }
