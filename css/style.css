@@ -58,6 +58,17 @@
      Il centro dello schermo è un po' più scuro (+0.15): vedi .sfondo::after */
   --velo-sfondo: 0.30;
 
+  /* DERIVA DEL CIELO (passo 4): l'immagine di sfondo si sposta e si
+     avvicina pianissimo, avanti e indietro, senza fine. Vedi .sfondo-deriva.
+     Le percentuali di x e y sono della misura di .sfondo-deriva (116% dello
+     schermo). Con il margine -8% di .sfondo-deriva, i bordi dell'immagine
+     restano fuori dallo schermo finché |x| e |y| <= (8% + 58% * (zoom - 1)) / 1.16,
+     cioè con zoom 1.05 fino a circa 9.4% (calcolo completo in .sfondo-deriva). */
+  --deriva-durata: 80s;   /* un'andata (poi torna indietro): più alta = più lenta */
+  --deriva-x: -2.5%;      /* spostamento orizzontale (negativo = verso sinistra) */
+  --deriva-y: -1.5%;      /* spostamento verticale (negativo = verso l'alto) */
+  --deriva-zoom: 1.05;    /* ingrandimento a fine andata (1 = nessuno) */
+
   --font-titoli: "Cormorant Garamond", Georgia, serif;
   --font-testo: "Montserrat", Arial, sans-serif;
 }
@@ -107,6 +118,12 @@ img {
 }
 
 html {
+  /* Spazio della barra di scorrimento SEMPRE riservato (sui computer).
+     Durante la busta html.con-busta ha overflow: hidden e la barra non c'è;
+     quando si entra nel sito compare e restringe lo schermo di ~15 px:
+     senza questa riga il cielo si ridimensionava di colpo (un salto).
+     Sui telefoni la barra non occupa spazio: lì non cambia nulla. */
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   background-color: var(--blu-notte);  /* colore di sicurezza dietro alle stelle */
 }
@@ -134,26 +151,98 @@ body {
    5. CIELO STELLATO
    Strati, dal fondo verso l'alto, tutti DIETRO ai contenuti:
    - html e body: colore blu notte (nessun lampo bianco al caricamento);
-   - .sfondo (z-index -2): sfumatura blu di riserva, sopra l'immagine
-     del cielo, sopra ancora il VELO scuro per la leggibilità;
+   - .sfondo (z-index -2, zoom di GSAP): sfumatura blu di riserva,
+     sopra .sfondo-deriva (deriva CSS) con l'immagine del cielo,
+     sopra ancora il VELO scuro per la leggibilità (non deriva);
    - #cielo (z-index -1): il <canvas> dove js/stelle.js disegna
      poche stelle che scintillano e le stelle cadenti.
    Gli z-index negativi li mettono sotto al testo, che resta
    cliccabile e selezionabile.
    ---------------------------------------------------------- */
 
-/* Il contenitore dello sfondo. In futuro sarà l'UNICO elemento
-   animato con transform: per ora è fermo. */
+/* Il contenitore dello sfondo. È RISERVATO A GSAP: js/busta.js lo
+   ingrandisce da 1 a 1.08 mentre la busta si apre (e lì resta).
+   REGOLA: un elemento = un solo transform animato. La deriva sta sul
+   figlio .sfondo-deriva: se animassimo transform qui con due strumenti
+   (GSAP e CSS), l'uno cancellerebbe l'altro. Annidati, invece, i due
+   movimenti si sommano. */
 .sfondo {
   position: fixed;        /* resta fermo mentre la pagina scorre */
   inset: 0;               /* occupa tutto lo schermo */
   z-index: -2;            /* il più in fondo di tutti gli strati */
   pointer-events: none;   /* i tocchi e i clic "passano attraverso" */
+  overflow: hidden;       /* l'immagine più grande dello schermo non sporge
+                             (niente scorrimento orizzontale sui telefoni) */
   /* Riserva: se l'immagine non arriva, resta questa sfumatura */
   background-image: linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
 }
 
-/* L'immagine riempie tutto lo schermo senza deformarsi.
+/* LA DERIVA: un contenitore più grande dello schermo, che si sposta e si
+   avvicina pianissimo, avanti e indietro, per sempre. Solo CSS.
+   inset: -8% = sporge dell'8% su ogni lato: è largo e alto il 116%
+   dello schermo, centrato. Quel margine nascosto serve a far muovere
+   l'immagine senza che se ne vedano mai i bordi.
+
+   IL CALCOLO DEI BORDI (W = larghezza dello schermo; per l'altezza è uguale):
+   - il contenitore va da -0.08 W a 1.08 W; il suo centro è a 0.50 W,
+     quindi ogni bordo dista 0.58 W dal centro;
+   - scale(1.05) ingrandisce attorno al centro: 0.58 * 1.05 = 0.609 W;
+   - translate -2.5% è del CONTENITORE: 0.025 * 1.16 = 0.029 W a sinistra;
+   - bordo sinistro: 0.50 - 0.609 - 0.029 = -0.138 W  (fuori: ok);
+   - bordo destro, il lato OPPOSTO allo spostamento, il più a rischio:
+     0.50 + 0.609 - 0.029 = 1.080 W  (fuori dell'8%: ok);
+   - in verticale: 0.50 + 0.609 - 0.017 = 1.092 H in basso, -0.126 H in alto.
+   A metà strada spostamento e zoom crescono insieme in proporzione, quindi
+   il margine non scende mai sotto l'8% dello schermo. Lo zoom di GSAP
+   sul genitore (fino a 1.08) ingrandisce ancora: copre di più, mai di meno. */
+.sfondo-deriva {
+  position: absolute;
+  inset: -8%;
+  animation: deriva-cielo var(--deriva-durata) ease-in-out infinite alternate;
+  /* will-change: avvisa il browser che transform cambierà SEMPRE. Il browser
+     tiene l'immagine su uno "strato" a parte, già pronto (come un lucido
+     sopra al foglio), e la sposta con la scheda video, senza ridisegnarla
+     a ogni fotogramma. Qui è giustificato perché è l'UNICO elemento con
+     un'animazione infinita: in tutti gli altri casi lo mettiamo solo
+     durante l'animazione. Costo: memoria per lo strato, circa
+     larghezza x altezza x 4 byte; su un telefono (schermo 1170x2532 pixel
+     reali, x 1.35 per il 116%) sono circa 16 MB. */
+  will-change: transform;
+}
+
+/* andata: da fermo e a grandezza naturale -> spostato e avvicinato.
+   "alternate" nell'animation fa il ritorno al contrario, senza scatti. */
+@keyframes deriva-cielo {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(var(--deriva-x), var(--deriva-y), 0) scale(var(--deriva-zoom));
+  }
+}
+
+/* Scheda non visibile: js/main.js mette la classe "in-pausa" su <html>
+   e la deriva si ferma dov'è (riparte da lì quando si torna). */
+html.in-pausa .sfondo-deriva {
+  animation-play-state: paused;
+}
+
+/* DA RIMUOVERE nel 3e (con ?debug-busta): con ?debug-deriva nell'indirizzo,
+   js/main.js aggiunge "deriva-veloce" a <html>: un'andata in 8 secondi. */
+html.deriva-veloce {
+  --deriva-durata: 8s;
+}
+
+/* "Riduci animazioni" attivo nel sistema: cielo fermo, e niente strato
+   a parte (senza movimento la memoria in più non serve). */
+@media (prefers-reduced-motion: reduce) {
+  .sfondo-deriva {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+/* L'immagine riempie tutto .sfondo-deriva senza deformarsi.
    object-fit: cover = ingrandisce finché copre tutto, taglia ciò che avanza;
    object-position: center = il taglio è uguale da entrambi i lati. */
 .sfondo img {
@@ -242,6 +331,17 @@ body {
   --spalla-sx-retro: calc(100% - var(--spalla-sx));
   --spalla-dx-retro: calc(100% - var(--spalla-dx));
   --punta-y-retro: calc(100% - var(--punta-y-pct));
+
+  /* --- COLORI DELLE PARTI INTERNE (interno e fodera della falda) ---
+     Colore piatto, senza motivi. #050B19 è il blu della TASCA di
+     img/busta.webp: mediana dei pixel della tasca, esclusi sigillo,
+     bordi e stelline (campionato con un canvas). Se l'immagine cambia,
+     ricampionalo e aggiorna SOLO questo valore. */
+  --busta-blu-interno: #050B19;
+  /* La fodera (retro della falda) è lo stesso blu con un 6% di azzurro:
+     un filo più chiara, così si percepisce la rotazione 3D.
+     Più scura non si vedrebbe: #050B19 è già quasi nero. */
+  --busta-blu-fodera: color-mix(in srgb, var(--busta-blu-interno) 94%, var(--azzurro));
 
   /* --- SCENA 3D --- */
   --busta-prospettiva: 1400px;   /* distanza dell'occhio: più piccola = 3D più marcato */
@@ -342,17 +442,14 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    Fuori dall'immagine non c'è nulla da disegnare, quindi non cambia altro. */
 
 /* INTERNO: il retro della busta, visibile solo quando la falda è aperta.
-   Lo zoom finisce dentro la sua zona scura, che alla fine riempie lo schermo. */
+   Lo zoom finisce dentro la sua zona scura, che alla fine riempie lo schermo:
+   per questo è un colore piatto, senza sfumature né motivi. */
 .busta__interno {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 1%;
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--blu-notte) 60%, black),   /* in alto più scuro (in ombra) */
-    color-mix(in srgb, var(--blu-notte) 85%, black)
-  );
+  background-color: var(--busta-blu-interno);
 }
 
 /* TASCA: tutto tranne il triangolo della falda.
@@ -415,15 +512,10 @@ html.con-busta body > :not(.sfondo):not(#cielo):not(#busta):not(script) {
    suo centro), quindi guarda all'indietro: si vede solo a falda aperta.
    Il poligono è lo stesso del fronte ma CAPOVOLTO (altezze "-retro"):
    dopo la rotazione torna a combaciare esattamente con il fronte.
-   Trama: una lieve luce, righe sottilissime e puntini oro molto discreti. */
+   Colore piatto (--busta-blu-fodera), senza trame né puntini. */
 .busta__falda-retro {
   transform: rotateX(180deg);
-  background-color: var(--blu-profondo);
-  background-image:
-    radial-gradient(color-mix(in srgb, var(--oro) 45%, transparent) 0.6px, transparent 1.3px),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.25));
-  background-size: 17px 17px, auto, auto;
+  background-color: var(--busta-blu-fodera);
   clip-path: polygon(
     -1% 101%,
     101% 101%,

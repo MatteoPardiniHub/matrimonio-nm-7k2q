@@ -89,16 +89,22 @@
 <body>
   <!-- Il <body> contiene tutto ciò che si vede nella pagina -->
 
-  <!-- SFONDO: l'immagine del cielo, ferma dietro a tutto.
+  <!-- SFONDO: l'immagine del cielo, dietro a tutto.
        aria-hidden e alt="": è solo decorazione, gli screen reader la saltano.
+       Due contenitori annidati, ognuno con UN SOLO movimento:
+       - .sfondo: lo usa GSAP per lo zoom della busta (scala 1 -> 1.08);
+         contiene anche il velo per la leggibilità (disegnato dal CSS);
+       - .sfondo-deriva: la deriva lenta e infinita, solo CSS.
        <picture> sceglie l'immagine giusta: se lo schermo è largo al massimo
        767 px usa la versione verticale (<source>), altrimenti quella
-       orizzontale (<img>). Il velo per la leggibilità è disegnato dal CSS. -->
+       orizzontale (<img>). -->
   <div class="sfondo" aria-hidden="true">
-    <picture>
-      <source media="(max-width: 767px)" srcset="img/sfondo-cielo-verticale.webp" type="image/webp">
-      <img src="img/sfondo-cielo.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
-    </picture>
+    <div class="sfondo-deriva">
+      <picture>
+        <source media="(max-width: 767px)" srcset="img/sfondo-cielo-verticale.webp" type="image/webp">
+        <img src="img/sfondo-cielo.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
   </div>
 
   <!-- Tela su cui js/stelle.js disegna il cielo. Sta dietro ai contenuti.

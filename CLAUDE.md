@@ -29,7 +29,7 @@ modificando le parti importanti. Ogni tanto lasciami scrivere io un pezzo piccol
 - Python solo per eventuali script di supporto, mai dentro il sito.
 
 ## Struttura file
-index.html, css/style.css, js/main.js (conto alla rovescia), js/stelle.js (cielo stellato
+index.html, css/style.css, js/main.js (conto alla rovescia, pausa della deriva), js/stelle.js (cielo stellato
 su canvas, strato leggero sopra l'immagine di sfondo), js/busta.js (busta d'apertura),
 vendor/gsap.min.js (GSAP 3.15.1 core), img/ (immagini WebP), fonts/ (woff2 + licenze OFL),
 strumenti/ (pagine di servizio come og-image.html: non fanno parte del sito),
@@ -111,6 +111,7 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   5. il cielo (.sfondo) passa da scala 1 a 1.08 (0-100%) e resta a 1.08.
   A fine sequenza la busta viene rimossa dal DOM e il focus va sull'h1
   (#titolo-principale, tabindex="-1").
+- Interno e fodera della busta: colore piatto da --busta-blu-interno, senza motivi.
 - Trappole 3D: sulla scena con perspective, sulla falda (preserve-3d) e su chi ha
   figli 3D NIENTE transform, filter, opacity < 1, overflow, clip-path o contain
   (appiattiscono il 3D); il ritaglio si applica ai figli. Lo zoom va solo su
@@ -122,8 +123,29 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   window.__bustaPronta non è true, la classe viene tolta e il sito appare.
 - ?debug-busta: pannello di prova con Apri, Chiudi (riporta tutto all'inizio) e
   velocità x1 / x0.25 / x0.1. Provvisorio: va rimosso nel 3e.
+- ?debug-deriva (vedi sotto, passo 4): provvisorio anche lui, va rimosso nel 3e
+  insieme a ?debug-busta.
 - ELIMINATI nel 3c: la lettera ("Nadia & Matteo" e data) e il pulsante
   "Entra nel sito" del 3b, con le loro transizioni CSS.
+
+## Sfondo animato: deriva lenta (Step 10, passo 4)
+- Struttura: .sfondo (fixed, overflow hidden; RISERVATO A GSAP, zoom 1 -> 1.08 della
+  busta; contiene il velo ::after, che non deriva) > .sfondo-deriva (deriva solo CSS)
+  > <picture> (source verticale <=767 px, img orizzontale). Preload invariati.
+- Regola: un elemento = un solo transform animato. Mai GSAP e CSS sullo stesso
+  elemento: annidati, i movimenti si sommano.
+- .sfondo-deriva: inset -8% (116% dello schermo), animation deriva-cielo
+  ease-in-out infinite alternate, solo transform (translate3d + scale), niente filter.
+  will-change: transform fisso (unica animazione infinita del sito).
+- Variabili in :root: --deriva-durata 80s (un'andata), --deriva-x -2.5%,
+  --deriva-y -1.5% (percentuali di .sfondo-deriva), --deriva-zoom 1.05.
+  Bordi mai visibili finché |x|, |y| <= (8% + 58% * (zoom - 1)) / 1.16 (9.4% con 1.05).
+- prefers-reduced-motion: cielo fermo. Scheda nascosta: js/main.js mette html.in-pausa
+  (animation-play-state: paused). Senza JavaScript la deriva funziona lo stesso.
+- html { scrollbar-gutter: stable }: evita il salto del cielo quando, tolta
+  con-busta, compare la barra di scorrimento (sui computer resta una striscia di
+  ~15 px riservata alla barra anche durante la busta).
+- ?debug-deriva: classe html.deriva-veloce (--deriva-durata 8s). DA RIMUOVERE nel 3e.
 
 ## Privacy e sicurezza (obbligatorio)
 - Mai nel repository: dati personali degli invitati, IBAN, numeri di telefono privati,
@@ -154,7 +176,8 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 - Step 10, passo 3 (busta, ramo ui-animata): fatti 3a (busta chiusa e statica),
   3b (scena 3D della falda), 3c (sequenza GSAP: apertura + zoom + ingresso nel sito).
   Da fare: 3d (rifinitura dello zoom), 3e (Salta, memoria della prima visita,
-  rimozione di ?debug-busta, test su Safari).
+  rimozione di ?debug-busta e ?debug-deriva, test su Safari).
+- Step 10, passo 4 (deriva lenta dello sfondo, ramo ui-animata): in verifica.
 - Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

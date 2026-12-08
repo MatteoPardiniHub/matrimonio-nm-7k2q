@@ -75,3 +75,33 @@ const timer = setInterval(aggiornaContoAllaRovescia, MS_SECONDO);
 // Lo eseguo anche subito, una prima volta, così i numeri compaiono
 // immediatamente invece di aspettare il primo secondo.
 aggiornaContoAllaRovescia();
+
+
+// ==========================================================
+// DERIVA DEL CIELO: pausa quando la scheda non si vede
+// Il movimento lo fa il CSS (.sfondo-deriva). Qui aggiungo solo la
+// classe "in-pausa" a <html> quando la scheda è nascosta (un'altra
+// scheda aperta, telefono bloccato) e la tolgo quando torna visibile:
+// così la deriva non consuma batteria mentre nessuno la guarda.
+// ==========================================================
+
+const radicePagina = document.documentElement;   // l'elemento <html>
+
+function aggiornaPausaDeriva() {
+  // document.hidden è true quando la scheda non è visibile.
+  // classList.toggle(nome, condizione): aggiunge la classe se la
+  // condizione è vera, la toglie se è falsa.
+  radicePagina.classList.toggle("in-pausa", document.hidden);
+}
+
+// "visibilitychange" scatta ogni volta che la scheda si nasconde o riappare
+document.addEventListener("visibilitychange", aggiornaPausaDeriva);
+
+// Una volta subito: la pagina potrebbe aprirsi già nascosta
+aggiornaPausaDeriva();
+
+// DA RIMUOVERE nel 3e (insieme a ?debug-busta): con ?debug-deriva
+// nell'indirizzo la deriva diventa veloce (8 s), per vederla subito.
+if (new URLSearchParams(window.location.search).has("debug-deriva")) {
+  radicePagina.classList.add("deriva-veloce");
+}
