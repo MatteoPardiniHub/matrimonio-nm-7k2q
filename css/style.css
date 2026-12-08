@@ -356,6 +356,145 @@ main h3 {
 
 
 /* ----------------------------------------------------------
+   7a-bis. LA NOSTRA STORIA (linea del tempo orizzontale)
+   I nomi delle classi iniziano tutti con "storia__":
+   così si capisce subito a quale sezione appartengono.
+   ---------------------------------------------------------- */
+
+/* Il contenitore che scorre di lato. Scorre SOLO lui, non la pagina. */
+.storia__scorrimento {
+  margin-top: 2rem;
+  padding: 0 0.25rem 1rem;          /* spazio sotto per la barra di scorrimento */
+  overflow-x: auto;                 /* se il contenuto è più largo, scorre di lato */
+  scroll-snap-type: x mandatory;    /* a fine scorrimento si "aggancia" a una scheda */
+  scrollbar-width: thin;            /* barra di scorrimento sottile... */
+  scrollbar-color: var(--oro) transparent; /* ...dorata, su sfondo trasparente */
+}
+
+/* Contorno oro quando il contenitore è raggiunto con il tasto Tab */
+.storia__scorrimento:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 4px;
+  border-radius: 0.375rem;
+}
+
+/* La fila delle tappe: una accanto all'altra */
+.storia__lista {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;                 /* niente numeri automatici: c'è la data */
+}
+
+/* Ogni tappa */
+.storia__tappa {
+  position: relative;               /* riferimento per linea e stellina */
+  flex: 0 0 80%;                    /* larga l'80%: si vede il bordo della successiva */
+  max-width: 320px;
+  padding-top: 2rem;                /* spazio sopra per la linea del tempo */
+  scroll-snap-align: start;         /* si aggancia dal bordo sinistro */
+  display: flex;                    /* la scheda dentro occupa tutta l'altezza */
+}
+
+/* Il tratto della linea del tempo sopra la tappa.
+   Sconfina a destra di 1rem (= il gap), così tocca il tratto successivo
+   e tutti insieme formano un'unica linea. */
+.storia__tappa::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  right: -1rem;
+  height: 1px;
+  background: linear-gradient(to right, var(--oro), var(--argento));
+}
+
+/* Dopo l'ultima tappa la linea non prosegue */
+.storia__tappa:last-child::before {
+  right: 0;
+}
+
+/* La stellina dorata: un quadratino ritagliato a forma di stella a 4 punte */
+.storia__tappa::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  width: 1rem;
+  height: 1rem;
+  background-color: var(--oro);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+/* La scheda */
+.storia__scheda {
+  flex: 1;
+  padding: 1.25rem;
+  border-radius: 0.375rem;          /* come le schede di "Dove dormire" */
+  background-color: var(--blu-profondo);
+  text-align: left;
+}
+
+/* La data, in oro */
+.storia__data {
+  font-family: var(--font-testo);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--oro);
+}
+
+/* Il titolo (sostituisce lo stile generico degli h3) */
+.storia__titolo {
+  margin: 0.25rem 0 1rem;
+}
+
+.storia__figura {
+  margin: 0;
+}
+
+/* Riquadro provvisorio al posto della foto: cielo con qualche stellina */
+.storia__foto-placeholder {
+  aspect-ratio: 4 / 5;              /* rapporto della foto: 4 di larghezza, 5 di altezza */
+  border-radius: 0.25rem;
+  background-color: var(--blu-notte);
+  background-image:
+    radial-gradient(circle at 22% 28%, var(--argento) 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 18%, var(--bianco) 1px, transparent 1.5px),
+    radial-gradient(circle at 48% 62%, var(--azzurro) 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 76%, var(--argento) 1px, transparent 1.5px),
+    radial-gradient(circle at 15% 85%, var(--bianco) 1px, transparent 1.5px),
+    linear-gradient(to bottom, var(--blu-notte), var(--blu-profondo));
+}
+
+/* La foto vera, quando ci sarà: stesso rapporto 4/5, ritagliata per riempire */
+.storia__foto {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;                /* riempie il riquadro senza deformarsi */
+  border-radius: 0.25rem;
+}
+
+main .storia__descrizione {
+  margin-top: 1rem;
+  font-size: 1rem;
+  color: var(--argento);
+}
+
+/* "Scorri →" */
+main .storia__indicatore {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  color: var(--azzurro);
+}
+
+
+/* ----------------------------------------------------------
    7b. DOVE E QUANDO
    ---------------------------------------------------------- */
 

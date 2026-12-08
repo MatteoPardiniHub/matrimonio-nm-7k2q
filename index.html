@@ -113,6 +113,105 @@
       </p>
     </section>
 
+    <!-- ===== 2b. LA NOSTRA STORIA ===== -->
+    <section id="storia">
+      <h2>La nostra storia</h2>
+      <p>Alcune tappe del nostro cammino.</p>
+
+      <!-- Contenitore che scorre di lato (swipe sul telefono).
+           role="region" + aria-label: gli screen reader lo annunciano come una zona con un nome.
+           tabindex="0": si raggiunge con il tasto Tab e si scorre con le frecce. -->
+      <div class="storia__scorrimento" role="region" tabindex="0" aria-label="La nostra storia: scorri di lato per vedere le tappe">
+
+        <!-- <ol> = lista ORDINATA: le tappe hanno un ordine nel tempo -->
+        <ol class="storia__lista">
+
+          <!-- ===== TAPPA 1 ===== -->
+          <li class="storia__tappa">
+            <article class="storia__scheda">
+              <time class="storia__data" datetime="2023-05">Maggio 2023</time>
+              <h3 class="storia__titolo">Il primo incontro</h3>
+              <figure class="storia__figura">
+                <!-- Foto inserita. width/height = misure REALI del file (800x1209):
+                     il CSS la ritaglia comunque nel riquadro 4/5. -->
+                <!-- DA COMPILARE: scrivi nell'alt una breve descrizione della foto -->
+                <img class="storia__foto" src="img/storia/01-primo-incontro.jpg" alt="DA COMPILARE: descrivi la foto" width="800" height="1209" loading="lazy">
+              </figure>
+              <!-- DA COMPILARE: racconto della tappa 1 -->
+              <p class="storia__descrizione">Presto il racconto di questa tappa.</p>
+            </article>
+          </li>
+
+          <!-- ===== TAPPA 2 ===== -->
+          <li class="storia__tappa">
+            <article class="storia__scheda">
+              <time class="storia__data" datetime="2023-11">Novembre 2023</time>
+              <h3 class="storia__titolo">Il primo viaggio</h3>
+              <figure class="storia__figura">
+                <div class="storia__foto-placeholder" aria-hidden="true"></div>
+                <!-- DA COMPILARE: sostituisci il riquadro qui sopra con:
+                <img class="storia__foto" src="img/storia/02-primo-viaggio.jpg" alt="DA COMPILARE: descrivi la foto" width="800" height="1000" loading="lazy"> -->
+              </figure>
+              <!-- DA COMPILARE: racconto della tappa 2 -->
+              <p class="storia__descrizione">Presto il racconto di questa tappa.</p>
+            </article>
+          </li>
+
+          <!-- ===== TAPPA 3 ===== -->
+          <li class="storia__tappa">
+            <article class="storia__scheda">
+              <time class="storia__data" datetime="2024-09">Settembre 2024</time>
+              <h3 class="storia__titolo">Una scelta importante</h3>
+              <figure class="storia__figura">
+                <div class="storia__foto-placeholder" aria-hidden="true"></div>
+                <!-- DA COMPILARE: sostituisci il riquadro qui sopra con:
+                <img class="storia__foto" src="img/storia/03-scelta-importante.jpg" alt="DA COMPILARE: descrivi la foto" width="800" height="1000" loading="lazy"> -->
+              </figure>
+              <!-- DA COMPILARE: racconto della tappa 3 -->
+              <p class="storia__descrizione">Presto il racconto di questa tappa.</p>
+            </article>
+          </li>
+
+          <!-- ===== TAPPA 4 ===== -->
+          <li class="storia__tappa">
+            <article class="storia__scheda">
+              <!-- datetime="2025": per una stagione basta l'anno -->
+              <time class="storia__data" datetime="2025">Estate 2025</time>
+              <!-- DA COMPILARE: titolo della tappa 4 -->
+              <h3 class="storia__titolo">Una nuova tappa</h3>
+              <figure class="storia__figura">
+                <div class="storia__foto-placeholder" aria-hidden="true"></div>
+                <!-- DA COMPILARE: sostituisci il riquadro qui sopra con:
+                <img class="storia__foto" src="img/storia/04-estate-2025.jpg" alt="DA COMPILARE: descrivi la foto" width="800" height="1000" loading="lazy"> -->
+              </figure>
+              <!-- DA COMPILARE: racconto della tappa 4 -->
+              <p class="storia__descrizione">Presto il racconto di questa tappa.</p>
+            </article>
+          </li>
+
+          <!-- ===== TAPPA 5 ===== -->
+          <li class="storia__tappa">
+            <article class="storia__scheda">
+              <time class="storia__data" datetime="2026">Estate 2026</time>
+              <!-- DA COMPILARE: titolo della tappa 5 -->
+              <h3 class="storia__titolo">Una nuova tappa</h3>
+              <figure class="storia__figura">
+                <div class="storia__foto-placeholder" aria-hidden="true"></div>
+                <!-- DA COMPILARE: sostituisci il riquadro qui sopra con:
+                <img class="storia__foto" src="img/storia/05-estate-2026.jpg" alt="DA COMPILARE: descrivi la foto" width="800" height="1000" loading="lazy"> -->
+              </figure>
+              <!-- DA COMPILARE: racconto della tappa 5 -->
+              <p class="storia__descrizione">Presto il racconto di questa tappa.</p>
+            </article>
+          </li>
+
+        </ol>
+      </div>
+
+      <!-- Suggerimento visivo; aria-hidden: lo screen reader ha già l'aria-label sopra -->
+      <p class="storia__indicatore" aria-hidden="true">Scorri →</p>
+    </section>
+
     <!-- ===== 3. DOVE E QUANDO ===== -->
     <section id="dove-e-quando">
       <h2>Dove e quando</h2>

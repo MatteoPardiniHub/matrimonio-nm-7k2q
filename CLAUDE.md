@@ -40,13 +40,13 @@ CLAUDE.md, .gitignore
 ## Sezioni della pagina (in questo ordine)
 1. Copertina (nomi, data, luogo, pulsante verso RSVP)
 2. Conto alla rovescia (verso l'11 settembre 2027)
-3. Dove e quando (cerimonia e ricevimento nello stesso posto, mappa, parcheggio)
-4. RSVP (per ora segnaposto)
-5. Programma della giornata
-6. Dove dormire (camere dell'agriturismo + alternative vicine)
-7. FAQ (dress code, accompagnatori, parcheggio, orario di arrivo, allergie).
+3. La nostra storia (linea del tempo orizzontale a scorrimento, 5 tappe)
+4. Dove e quando (cerimonia e ricevimento nello stesso posto, mappa, parcheggio)
+5. RSVP (pulsante verso il modulo Google /viewform)
+6. Programma della giornata
+7. Dove dormire (camere dell'agriturismo + alternative vicine)
+8. FAQ (dress code, accompagnatori, parcheggio, orario di arrivo, allergie).
    Nessuna domanda sui bambini: scelta voluta.
-8. La nostra storia
 9. Lista nozze
 10. Foto degli ospiti (caricamento su Google Drive: fase finale)
 NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emergenze.
@@ -75,6 +75,9 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   Unica eccezione documentata: img/og-image.jpg (1200x630, sotto circa 300 KB) deve
   restare JPG perché serve all'anteprima su WhatsApp (che non legge bene il WebP).
   Non convertirla né ottimizzarla senza chiedermi. Si rigenera da strumenti/og-image.html.
+  Ammesse in JPG anche le foto della coppia in img/storia/ (01-primo-incontro.jpg ...
+  05-estate-2026.jpg): solo JPG ottimizzati, circa 800 px di larghezza, sotto i 150 KB,
+  senza metadati di posizione (EXIF).
 - Codice commentato in italiano, semplice e leggibile da un principiante.
 - Niente codice "furbo": meglio 10 righe chiare di 3 criptiche.
 
@@ -89,6 +92,7 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 - Il documento interno "Programma Matrimonio" (copione di regia su Google Drive) NON
   va copiato nel sito né nel repository: sul sito va solo il programma pubblico.
 - Il sito resta noindex (meta robots in index.html).
+- Foto pubbliche solo di noi due; niente amici, parenti o minori.
 - Nel sito entra solo il link pubblico /viewform del modulo RSVP; mai il link /edit né
   quello del foglio delle risposte. Il modulo e il foglio stanno nel mio Google Drive,
   accessibili solo a noi due.
@@ -98,7 +102,8 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
 - Completati: Step 0-5 (scheletro, tema, conto alla rovescia e Dove e quando,
   pubblicazione, programma, dove dormire, FAQ), Step 6a (modulo Google RSVP),
   Step 6b (sezione RSVP collegata al modulo, risposte FAQ aggiornate).
-- Da fare: Step 7 (la nostra storia, lista nozze), Step 8 (foto degli ospiti),
+- In corso: Step 7a (La nostra storia): struttura pronta, foto e testi da inserire.
+- Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".
 
