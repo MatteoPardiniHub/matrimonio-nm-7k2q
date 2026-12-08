@@ -147,6 +147,23 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   ~15 px riservata alla barra anche durante la busta).
 - ?debug-deriva: classe html.deriva-veloce (--deriva-durata 8s). DA RIMUOVERE nel 3e.
 
+## Animazioni allo scorrimento (Step 10, passo 5)
+- Regola: effetti allo scroll SOLO dentro @supports (animation-timeline: view()) E
+  @media (prefers-reduced-motion: no-preference). Contenuto visibile di default: fuori
+  da quei blocchi nessun elemento ha opacity 0 o transform. Solo transform e opacity,
+  niente filter né proprietà di layout. Nessun JavaScript, nessuna libreria.
+- Classi: .rivela (sale di 24px e appare: animation-timeline view(),
+  animation-range entry 0% -> entry 35%), in css/style.css sezione 9b.
+  Cascata nei gruppi: style="--i: 0", "--i: 1"... nell'HTML; ritardo
+  min(--i * 6%, 24%), sia sull'inizio sia sulla fine dell'intervallo.
+- Animati: titoli e blocchi delle sezioni da Conto alla rovescia a FAQ; cascata su
+  riquadri del conto (0-3), momenti del programma (0-4), schede di Dove dormire (0-1),
+  domande FAQ (0-4). NON animati: copertina, busta, cielo, scorrimento orizzontale
+  della storia (e "Scorri"), footer.
+- Prove in Edge headless: rAF e fotogrammi quasi assenti, quindi getComputedStyle dà
+  valori vecchi. Usare screenshot di una pagina-cornice con iframe (lo screenshot
+  diretto dopo uno scorrimento lungo esce vuoto).
+
 ## Privacy e sicurezza (obbligatorio)
 - Mai nel repository: dati personali degli invitati, IBAN, numeri di telefono privati,
   chiavi API, password. Il sito è pubblico.
@@ -177,7 +194,8 @@ NON inserire: meteo, trasporti, cosa vedere in zona, hashtag, contatti per emerg
   3b (scena 3D della falda), 3c (sequenza GSAP: apertura + zoom + ingresso nel sito).
   Da fare: 3d (rifinitura dello zoom), 3e (Salta, memoria della prima visita,
   rimozione di ?debug-busta e ?debug-deriva, test su Safari).
-- Step 10, passo 4 (deriva lenta dello sfondo, ramo ui-animata): in verifica.
+- Step 10, passo 4 (deriva lenta dello sfondo, ramo ui-animata): fatto (a778ece).
+- Step 10, passo 5 (animazioni allo scorrimento in CSS puro, .rivela): in verifica.
 - Da fare: Step 7b (lista nozze), Step 8 (foto degli ospiti),
   Step 9 (rifinitura), Step 10 (UX/UI e apertura a busta).
 - Segnaposto da compilare: dress code, dettagli di "Dove dormire".

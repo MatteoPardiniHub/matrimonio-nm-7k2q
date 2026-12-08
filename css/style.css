@@ -1280,6 +1280,73 @@ footer {
 
 
 /* ----------------------------------------------------------
+   9b. ANIMAZIONI ALLO SCORRIMENTO (Step 10, passo 5)
+   CSS puro, nessun JavaScript. Gli elementi con la classe .rivela
+   "salgono e appaiono" mentre entrano nello schermo scorrendo.
+
+   CONTENUTO VISIBILE DI DEFAULT: tutto sta dentro due condizioni.
+   - @supports (animation-timeline: view()): solo se il browser conosce
+     le animazioni legate allo scorrimento;
+   - @media (prefers-reduced-motion: no-preference): solo se la persona
+     NON ha chiesto di ridurre le animazioni.
+   Se una delle due manca, queste regole non esistono: nessun elemento
+   parte trasparente o spostato e il sito resta com'era.
+
+   Solo transform e opacity: non spostano gli altri elementi (translateY
+   sposta il disegno, non lo spazio occupato), quindi niente "salti" di
+   impaginazione (CLS ~0).
+
+   CASCATA (stagger): nei gruppi (riquadri del conto, momenti del programma,
+   schede di Dove dormire, domande FAQ) ogni elemento ha nell'HTML
+   style="--i: 0", "--i: 1"... e parte un po' dopo il precedente.
+   ---------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* L'andata: da trasparente e 24px più in basso, a visibile e al suo posto */
+    @keyframes rivela {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .rivela {
+      /* Ritardo della cascata: --i * 6%, ma MAI oltre il 24% (cioè dal
+         quinto elemento in poi tutti uguali), così in fondo a un gruppo
+         lungo nessuno resta invisibile troppo a lungo.
+         var(--i, 0): chi non ha --i (gli elementi singoli) vale 0. */
+      --ritardo-rivela: min(calc(var(--i, 0) * 6%), 24%);
+
+      /* linear: l'avanzamento segue lo scorrimento in modo proporzionale
+         (metà strada scorsa = metà animazione), senza accelerare.
+         both: PRIMA dell'intervallo l'elemento resta come nel "from"
+         (nascosto), DOPO resta come nel "to" (visibile). */
+      animation: rivela linear both;
+
+      /* view(): il "tempo" dell'animazione non sono i secondi ma la
+         POSIZIONE dell'elemento nello schermo mentre si scorre.
+         Va scritta DOPO "animation", che altrimenti la azzererebbe. */
+      animation-timeline: view();
+
+      /* animation-range: in quale tratto dello scorrimento si anima.
+         entry = la fase in cui l'elemento ENTRA dal basso: 0% quando il
+         suo bordo alto tocca il fondo dello schermo, 100% quando c'è
+         tutto dentro. Qui: da 0% a 35% del suo ingresso (più il ritardo
+         della cascata). Senza --i equivale a "entry 0% entry 35%". */
+      animation-range:
+        entry var(--ritardo-rivela)
+        entry calc(35% + var(--ritardo-rivela));
+    }
+  }
+}
+
+
+/* ----------------------------------------------------------
    10. MOVIMENTO RIDOTTO
    Se la persona ha chiesto al sistema di ridurre le animazioni
    (per fastidio, mal di testa, vertigini), le spegniamo.
